@@ -75,9 +75,9 @@ export function staticRouteId(family: "games" | "players" | "seasons"): string {
   return decodeURIComponent(segments[1]);
 }
 
-export function updateStaticQuery(query: URLSearchParams, replace = false) {
+export function updateStaticQuery(query: URLSearchParams, replace = false, preserveHash = false) {
   const value = query.toString();
-  const href = window.location.pathname + (value ? `?${value}` : "");
+  const href = window.location.pathname + (value ? `?${value}` : "") + (preserveHash ? window.location.hash : "");
   if (replace) window.history.replaceState(null, "", href);
   else window.history.pushState(null, "", href);
 }

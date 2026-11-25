@@ -447,6 +447,8 @@ def _public_game(dossier: dict, voting: dict, endgame: dict, audit: dict | None,
     if terminal_observation is not None:
         details["terminal_observation"] = terminal_observation
         details["terminal_events"] = terminal_events
+    if context.get("night_slot_order"):
+        details["night_slot_order"] = list(context["night_slot_order"])
     if not public_voting["ballots"]:
         details["data_notes"].append("没有可发布的投票记录；投票数未按零票推断。")
     if winner is None:

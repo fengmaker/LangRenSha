@@ -398,6 +398,8 @@ def build_game_timeline(game: dict, voting: dict | None = None) -> dict:
         if seat['seat'] == puppet:
             seat['faction'] = 'werewolf'
     context = source.get('_publication_context', {})
+    night_slot_order = {slot: index for index, slot in enumerate(
+        context.get('night_slot_order') or source.get('night_slot_order') or [])}
     for item in context.get('supplemental_events', []):
         row = next((r for r in source.get('rounds', []) if r['number'] == item['round']), None)
         if (row is not None and item['event'].get('blocked_by_game_end')
@@ -564,6 +566,8 @@ def build_game_timeline(game: dict, voting: dict | None = None) -> dict:
                         events.insert(events.index(final_exile) + 1, effect)
             if phase == 'night':
                 events = _masquerade_knife(events, roles, template, departed)
+                if night_slot_order:
+                    events.sort(key=lambda event: night_slot_order.get(event['slot'], len(night_slot_order)))
             else:
                 events = _order_badges(_order_death_skills(events))
 

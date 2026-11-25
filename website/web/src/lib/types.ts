@@ -127,6 +127,7 @@ export type PlayerStats = {
   roles: { role: string; appearances: number; wins: number; losses: number; pending_games: number; win_rate: number | null; ranking?: MetricRanking | null; ranking_board?: RankingEntry[]; metric?: Metric }[];
   boards?: PlayerBoardStats[];
   ledger: PlayerLedgerEntry[];
+  daily_points_ranks?: Record<string, number>;
   notes: string[];
 };
 export type GamePlayer = {

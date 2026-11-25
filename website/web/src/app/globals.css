@@ -670,28 +670,14 @@ summary:focus-visible { outline: 2px solid var(--mint); outline-offset: 4px; }
 .player-card-rate small { margin-left: auto; color: var(--faint); font-size: 8px; }
 .player-card-copy .role-chip-list { margin-top: 11px; }
 
-.player-profile-hero { display: grid; grid-template-columns: minmax(220px, 30%) 1fr; gap: clamp(28px, 5vw, 64px); align-items: center; padding: 0 0 31px; border-bottom: 1px solid var(--line-strong); }
 .profile-photo-frame { position: relative; height: clamp(290px, 38vw, 450px); display: grid; place-items: center; overflow: hidden; border: 1px solid var(--line); background: radial-gradient(ellipse at 50% 35%, rgba(48, 102, 85, .25), rgba(9, 18, 19, .96) 73%); }
 .profile-photo-frame img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: contain; }
 .profile-photo-empty { display: flex; flex-direction: column; justify-content: space-between; width: 100%; height: 100%; padding: 17px; color: var(--mint); }
 .profile-photo-empty span { font: 9px var(--mono); letter-spacing: .12em; }
 .profile-photo-empty b { font-size: 23px; font-weight: 500; }
-.profile-hero-copy .eyebrow { color: var(--mint); }
-.profile-hero-copy h1 { margin: 10px 0 12px; font-size: clamp(34px, 5vw, 58px); font-weight: 560; letter-spacing: -.045em; }
-.profile-hero-copy > p:not(.eyebrow) { max-width: 520px; color: var(--muted); font-size: 12px; line-height: 1.8; }
-.profile-hero-meta { display: flex; flex-wrap: wrap; gap: 25px; margin-top: 24px; color: var(--muted); font-size: 10px; }
-.profile-hero-meta b { margin-right: 5px; color: var(--text); font: 17px var(--mono); }
 .photo-credit { display: block; margin-top: 17px; color: var(--faint); font-size: 9px; }
 .profile-filter { margin-top: 22px; }
-.profile-filter-form { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; padding: 15px; }
-.profile-filter-form .filter-field { width: min(220px, 35%); }
-.profile-filter-form select { height: 39px; }
 .profile-scope-note { margin: -5px 15px 13px; color: var(--muted); font-size: 9px; }
-.profile-stat-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 25px; border-top: 1px solid var(--line-strong); border-left: 1px solid var(--line); }
-.profile-stat-card { min-height: 127px; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; padding: 17px 19px; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); background: linear-gradient(135deg, rgba(17, 33, 32, .7), rgba(11, 20, 21, .4)); }
-.profile-stat-card > span { color: var(--muted); font-size: 10px; }
-.profile-stat-card > strong { margin-top: 7px; color: var(--mint); font: 500 26px/1.1 var(--mono); }
-.profile-stat-card > small { margin-top: 7px; color: var(--faint); font-size: 9px; }
 .metric-samples { width: 100%; margin-top: 6px; }
 .metric-samples summary { color: #8ab6a5; font-size: 8px; cursor: pointer; }
 .metric-samples > div { display: grid; gap: 4px; max-height: 110px; overflow: auto; padding: 6px 0 0; }
@@ -750,14 +736,7 @@ summary:focus-visible { outline: 2px solid var(--mint); outline-offset: 4px; }
 .season-leaderboard-links b { margin-left: 5px; font-weight: 400; }
 
 @media (max-width: 760px) {
-  .player-profile-hero { grid-template-columns: minmax(128px, 36%) 1fr; gap: 20px; }
   .profile-photo-frame { height: clamp(205px, 52vw, 320px); }
-  .profile-hero-copy h1 { font-size: clamp(28px, 7vw, 39px); }
-  .profile-hero-meta { gap: 12px; }
-  .profile-hero-meta b { display: block; margin-bottom: 4px; }
-  .profile-stat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .profile-stat-card { min-height: 112px; padding: 13px; }
-  .profile-stat-card > strong { font-size: 22px; }
   .leaderboard-tabs { align-self: flex-start; }
 }
 @media (max-width: 480px) {
@@ -772,22 +751,9 @@ summary:focus-visible { outline: 2px solid var(--mint); outline-offset: 4px; }
   .player-search-form { flex-wrap: wrap; padding: 12px; }
   .player-search-form .filter-field, .player-search-form .filter-search { flex: 1 1 calc(50% - 8px); }
   .player-search-form .filter-search { flex-basis: 100%; }
-  .player-profile-hero { grid-template-columns: minmax(100px, 34%) 1fr; gap: 13px; }
   .profile-photo-frame { height: 192px; }
-  .profile-hero-copy h1 { margin: 6px 0; font-size: 27px; }
-  .profile-hero-copy > p:not(.eyebrow) { font-size: 9px; line-height: 1.6; }
-  .profile-hero-copy .eyebrow { font-size: 7px; }
-  .profile-hero-meta { display: grid; gap: 7px; margin-top: 12px; font-size: 8px; }
-  .profile-hero-meta b { display: inline; font-size: 12px; }
   .photo-credit { font-size: 7px; }
-  .profile-filter-form { padding: 11px; gap: 8px; }
-  .profile-filter-form .filter-field { width: calc(50% - 4px); }
-  .profile-filter-form .button { min-height: 35px; font-size: 9px; }
   .profile-scope-note { font-size: 8px; line-height: 1.6; }
-  .profile-stat-card { min-height: 99px; padding: 10px; }
-  .profile-stat-card > span { font-size: 8px; }
-  .profile-stat-card > strong { font-size: 19px; }
-  .profile-stat-card > small { font-size: 7px; }
   .metric-samples summary { font-size: 7px; }
   .phase-points-grid { gap: 7px; }
   .phase-points-grid article { min-height: 96px; padding: 11px; }
@@ -802,22 +768,17 @@ summary:focus-visible { outline: 2px solid var(--mint); outline-offset: 4px; }
 
 /* Keep the new statistical pages legible on narrow screens. */
 .player-card-photo img { position: absolute; inset: 9px; width: calc(100% - 18px); height: calc(100% - 18px); }
-.profile-hero-copy > p:not(.eyebrow), .profile-stat-card > span,
 .player-card-copy > p, .player-card-rate span, .player-card-rate small,
 .leaderboard-table th, .leaderboard-table td, .ledger-table th, .ledger-table td { font-size: 13px; }
-.profile-hero-meta, .profile-stat-card > small, .photo-credit,
+.photo-credit,
 .metric-samples summary, .metric-samples a, .profile-scope-note,
 .metric-definition-note, .methodology-details, .role-rate-row small,
 .ledger-table td small, .leaderboard-table td small { font-size: 12px; line-height: 1.6; }
 .metric-samples a { overflow-wrap: anywhere; }
 .leaderboard-player strong, .leaderboard-table td > strong { font-size: 14px; }
 .leaderboard-tabs a { font-size: 13px; }
-.profile-filter-form { flex-wrap: wrap; align-items: end; }
 @media (max-width: 480px) {
   .player-card-copy > p, .player-card-rate span, .player-card-rate small { font-size: 11px; }
-  .profile-stat-card { min-height: 130px; }
-  .profile-hero-meta b { font-size: 15px; }
-  .profile-filter-form .filter-field { flex: 1 1 100%; width: 100%; }
   .profile-photo-frame { height: 230px; }
 }
 

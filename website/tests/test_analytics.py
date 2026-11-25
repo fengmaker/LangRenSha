@@ -59,6 +59,37 @@ def test_points_use_half_units_and_mixed_blood_uses_personal_faction():
     assert mixed["wins"] == 1 and mixed["points"] == 1.5
 
 
+def test_single_season_daily_points_ranks_follow_points_tiebreaks_and_pending_policy():
+    day_one = "2026-06-01"
+    day_two = "2026-06-02"
+    games = [
+        game("a-win", date=day_one, number=1, seats=[seat(1, "a", "平民", "good")]),
+        game("b-win-1", date=day_one, number=2, seats=[seat(1, "b", "平民", "good")]),
+        game("b-loss", winner="werewolf", date=day_one, number=3,
+             seats=[seat(1, "b", "平民", "good")]),
+        game("b-win-2", date=day_one, number=4, seats=[seat(1, "b", "平民", "good")]),
+        game("pending", winner=None, date=day_one, number=5,
+             seats=[seat(1, "pending", "混血儿", None)]),
+        game("c-win", date=day_two, number=1, seats=[seat(1, "c", "平民", "good")]),
+    ]
+
+    a_stats = compute_player_stats("a", games)
+    b_stats = compute_player_stats("b", games)
+    c_stats = compute_player_stats("c", games)
+    pending_stats = compute_player_stats("pending", games)
+
+    # B has the same score as A but more decided games; both ranks carry over
+    # when neither plays on day two. C joins the cohort only after a result.
+    assert a_stats["daily_points_ranks"] == {day_one: 2, day_two: 2}
+    assert b_stats["daily_points_ranks"] == {day_one: 1, day_two: 1}
+    assert c_stats["daily_points_ranks"] == {day_two: 2}
+    assert "daily_points_ranks" not in pending_stats
+
+    later_season_game = {**games[0], "id": "s23-win", "season": "S23", "date": "2027-06-01"}
+    combined = compute_player_stats("a", games + [later_season_game], seasons=["S22", "S23"])
+    assert "daily_points_ranks" not in combined
+
+
 def test_attendance_samples_include_both_appearances_and_absences():
     games = [game('present', seats=[seat(1, 'p', '平民', 'good')]),
              game('absent', seats=[seat(1, 'other', '平民', 'good')])]

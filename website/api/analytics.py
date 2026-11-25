@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 from collections import defaultdict
+from datetime import date
 from fractions import Fraction
+from itertools import groupby
 from typing import Any
 from scripts.role_constraints import family, puppet_target
 from scripts.identity_display import role_label
@@ -346,6 +348,37 @@ def _player_rankings(
     return rankings, boards
 
 
+def _daily_points_ranks(games: list[dict[str, Any]]) -> dict[str, dict[str, int]]:
+    """Rank the full season field at the end of each day in chronological scope order."""
+    points_half: dict[str, int] = defaultdict(int)
+    decided_games: dict[str, int] = defaultdict(int)
+    result: dict[str, dict[str, int]] = defaultdict(dict)
+    for game_date, date_games in groupby(games, key=lambda game: game.get("date")):
+        if not isinstance(game_date, str):
+            continue
+        try:
+            if date.fromisoformat(game_date).isoformat() != game_date:
+                continue
+        except ValueError:
+            continue
+        for game in date_games:
+            for seat in game.get("seats") or []:
+                player_id = _seat_person_id(seat)
+                if player_id is None:
+                    continue
+                faction = effective_faction(game, seat)
+                delta = _score_half_points(faction, _result(faction, game.get("winner")))
+                if delta is None:
+                    continue
+                points_half[player_id] += delta
+                decided_games[player_id] += 1
+
+        ranks = _rank_values(points_half, effective_games=decided_games)
+        for player_id, ranking in ranks.items():
+            result[player_id][game_date] = ranking["rank"]
+    return dict(result)
+
+
 def _role_rankings(
     players: dict[str, dict[str, Any]],
 ) -> tuple[dict[str, dict[str, dict[str, Any] | None]], dict[str, list[dict[str, Any]]]]:
@@ -451,6 +484,12 @@ def _result(faction: str | None, winner: str | None) -> str:
     if faction not in DECIDED_WINNERS or winner not in DECIDED_WINNERS:
         return "unknown"
     return "win" if faction == winner else "loss"
+
+
+def _score_half_points(faction: str | None, result: str) -> int | None:
+    if result == "win":
+        return 3 if faction == "werewolf" else 2
+    return -2 if result == "loss" else None
 
 
 def _first_registration(voting: dict[str, Any]) -> dict[str, Any] | None:
@@ -560,6 +599,7 @@ def _accumulate(games: list[dict[str, Any]], season: str | list[str], phase: str
                 _add_excluded(acc["werewolf_draw"])
                 _add_excluded(acc["werewolf_self_explosion"])
             result = _result(faction, game.get("winner"))
+            acc["points_half"] += _score_half_points(faction, result) or 0
             if result == "win":
                 acc["wins"] += 1
                 role_acc["wins"] += 1
@@ -569,7 +609,6 @@ def _accumulate(games: list[dict[str, Any]], season: str | list[str], phase: str
                 if board_acc is not None:
                     board_acc["wins"] += 1
                     _add_denominator(board_acc["metric"], game_id, success=True)
-                acc["points_half"] += 3 if faction == "werewolf" else 2
             elif result == "loss":
                 acc["losses"] += 1
                 role_acc["losses"] += 1
@@ -579,7 +618,6 @@ def _accumulate(games: list[dict[str, Any]], season: str | list[str], phase: str
                 if board_acc is not None:
                     board_acc["losses"] += 1
                     _add_denominator(board_acc["metric"], game_id)
-                acc["points_half"] -= 2
             else:
                 acc["pending_games"] += 1
                 role_acc["pending_games"] += 1
@@ -842,20 +880,13 @@ def _serialize_player(acc: dict[str, Any], games: list[dict[str, Any]], phase: s
     player_games = [game for game in games if any(_seat_person_id(seat) == player_id for seat in game.get("seats", []))]
     for game in player_games:
         seat = next(seat for seat in game.get("seats", []) if _seat_person_id(seat) == player_id)
-        game_phase = str(game.get("phase") or phase)
         faction, faction_inferred = _effective_faction_detail(game, seat)
         result = _result(faction, game.get("winner"))
-        if result == "win":
-            points_half = 3 if faction == "werewolf" else 2
-            cumulative_half_points += points_half
-            ledger_points = points_half / 2
-        elif result == "loss":
-            points_half = -2
-            cumulative_half_points += points_half
-            ledger_points = -1
-        else:
-            ledger_points = None
+        points_half = _score_half_points(faction, result)
+        if points_half is None:
             cumulative_pending += 1
+        else:
+            cumulative_half_points += points_half
         ledger.append({
             "game_id": game.get("id"), "season": game.get("season"),
             "date": game.get("date"), "game_number": game.get("game_number"),
@@ -863,7 +894,8 @@ def _serialize_player(acc: dict[str, Any], games: list[dict[str, Any]], phase: s
             "role": seat.get("role"), "role_label": role_label(game, seat),
             "faction": faction, "faction_inferred": faction_inferred,
             "result": result,
-            "points": ledger_points, "cumulative_points": cumulative_half_points / 2,
+            "points": points_half / 2 if points_half is not None else None,
+            "cumulative_points": cumulative_half_points / 2,
             "pending_count": cumulative_pending,
         })
         if seat.get("role") == "机械狼":
@@ -920,6 +952,9 @@ class PlayerStatsScope:
         selected_seasons = seasons if seasons is not None else season
         self.games = scope_games(games, selected_seasons, "all")
         self.players, self.notes = _accumulate(self.games, selected_seasons, "all", include_boards=True)
+        selected_season_count = (1 if isinstance(selected_seasons, str)
+                                 else len(set(selected_seasons)))
+        self.daily_points_ranks = _daily_points_ranks(self.games) if selected_season_count == 1 else {}
         self.bluff_stats = bluff_stats
         if bluff_stats is not None:
             for pid, player_acc in self.players.items():
@@ -950,6 +985,8 @@ class PlayerStatsScope:
             role_ranking_boards=role_boards, board_rankings=boards.get(player_id, {}),
             board_ranking_boards=board_boards,
         )
+        if daily_ranks := self.daily_points_ranks.get(player_id):
+            result["daily_points_ranks"] = daily_ranks
         if self.bluff_stats is not None:
             result.update(self.bluff_stats.get(player_id, {}))
         return result

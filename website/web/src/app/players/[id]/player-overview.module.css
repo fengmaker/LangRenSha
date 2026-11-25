@@ -1,0 +1,217 @@
+.overviewCharts {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(230px, .9fr);
+  align-items: start;
+  gap: 16px;
+}
+
+.radarPanel {
+  min-width: 0;
+  border: 1px solid var(--line);
+  background: var(--ink-soft);
+}
+
+.radarLegend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  margin: 0;
+  padding: 0;
+  color: var(--muted);
+  font-size: 12px;
+  list-style: none;
+}
+
+.radarLegend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.playerSwatch,
+.medianSwatch {
+  display: inline-block;
+  width: 18px;
+  flex: 0 0 auto;
+}
+
+.playerSwatch { border-top: 2px solid var(--mint); }
+.medianSwatch { border-top: 2px dashed var(--faint); }
+
+.radarFigure {
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  padding: 4px 8px 0;
+}
+
+.radarChart {
+  display: block;
+  width: min(100%, 560px);
+  height: auto;
+  overflow: visible;
+}
+
+.radarRing,
+.radarSpoke {
+  fill: none;
+  stroke: var(--line-strong);
+  stroke-width: 1;
+}
+
+.radarTrace {
+  fill: none;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+[data-series="player"] .radarTrace {
+  stroke: var(--mint);
+  stroke-width: 2.5;
+}
+
+[data-series="player"] polygon.radarTrace {
+  fill: var(--mint);
+  fill-opacity: .16;
+}
+
+[data-series="median"] .radarTrace {
+  stroke: var(--faint);
+  stroke-width: 2;
+  stroke-dasharray: 5 5;
+}
+
+[data-series="player"] .radarPoint {
+  fill: var(--mint);
+  stroke: var(--ink-soft);
+  stroke-width: 1.5;
+}
+
+[data-series="median"] .radarPoint {
+  fill: var(--faint);
+  stroke: var(--ink-soft);
+  stroke-width: 1;
+}
+
+.radarTick {
+  fill: var(--muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  paint-order: stroke;
+  stroke: var(--ink-soft);
+  stroke-width: 2px;
+}
+
+.radarAxisLabel {
+  fill: var(--text);
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.radarAxisValue {
+  fill: var(--muted);
+  font-size: .88em;
+  font-variant-numeric: tabular-nums;
+  font-weight: 550;
+}
+
+.radarBest {
+  fill: var(--gold);
+  font-size: .78em;
+  font-weight: 700;
+}
+
+.missingAxisValue { fill: var(--faint); font-size: .88em; }
+
+.metricDetails {
+  margin: 0 16px 12px;
+  border-top: 1px solid var(--line);
+}
+
+.metricDetails summary {
+  min-height: 36px;
+  padding: 9px 0 7px;
+  color: var(--muted);
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.metricDetails summary:hover { color: var(--mint); }
+.tableScroll { max-width: 100%; overflow-x: auto; }
+
+.metricTable {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  font-variant-numeric: tabular-nums;
+}
+
+.metricTable caption {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.metricTable th,
+.metricTable td {
+  padding: 7px 5px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.35;
+  text-align: center;
+  vertical-align: middle;
+}
+
+.metricTable thead th {
+  border-top: 0;
+  background: var(--panel);
+  color: var(--faint);
+  font-size: 11px;
+  font-weight: 550;
+}
+
+.metricTable th:first-child { width: 32%; text-align: left; }
+.metricTable thead th:nth-child(2) { width: 18%; }
+.metricTable thead th:nth-child(3) { width: 20%; }
+.metricTable thead th:nth-child(4) { width: 30%; }
+.metricTable tbody th { color: var(--text); font-weight: 550; overflow-wrap: anywhere; }
+.metricTable td[data-value-state="available"], .metricTable td[data-median-state="available"] { color: var(--text); }
+.metricTable td[data-value-state="missing"], .metricTable td[data-median-state="missing"] { color: var(--faint); }
+.metricTable td:last-child { white-space: nowrap; }
+.metricTable :global(.profile-sample-control) { margin: 0; }
+.metricTable :global(.sample-trigger) {
+  min-height: 24px;
+  padding: 0;
+  border: 0;
+  color: var(--muted);
+  font-size: 11px;
+  text-decoration: underline dotted var(--faint);
+  text-underline-offset: 3px;
+}
+.metricTable :global(.sample-trigger:hover) { color: var(--mint); }
+
+.pointsTrend {
+  width: 100%;
+  margin-top: 16px;
+}
+
+@media (max-width: 760px) {
+  .overviewCharts { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 480px) {
+  .radarAxisLabel { font-size: 23px; }
+  .metricDetails { margin-inline: 12px; }
+  .metricTable th, .metricTable td { padding-inline: 3px; }
+  .metricTable thead th { font-size: 10px; }
+  .metricTable tbody th, .metricTable tbody td { font-size: 11px; }
+}

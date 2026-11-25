@@ -270,14 +270,16 @@ test("the leaderboard requests the selected summary and reuses on-demand samples
   assert.deepEqual(requests, [relativePath + ".summary.json", relativePath + ".json"]);
 });
 
-test("the player profile first request follows the URL season", async () => {
+test("the player profile follows the URL season and strips the retired appearance threshold", async () => {
   const playerRequests = [];
+  const queryUpdates = [];
+  const search = new URLSearchParams("season=S21&minimum_appearances=20");
   const snapshot = { seasons: [{ id: "S21" }, { id: "S22" }, { id: "S23" }] };
   const jsx = (type, props) => ({ type, props });
   const browser = loadSource(playerBrowserPath, {
     "@/components/static-data": { StaticData() {} },
-    "next/navigation": { useSearchParams() {} },
-    react: { useEffect() {}, useState() {} },
+    "next/navigation": { useSearchParams: () => search },
+    react: { useEffect: (effect) => effect(), useState: (value) => [value, () => {}] },
     "@/lib/static-browser": {
       fetchSnapshotManifest: async () => snapshot,
       fetchPlayerRange: async (id, start, end) => {
@@ -285,12 +287,12 @@ test("the player profile first request follows the URL season", async () => {
         return { id, name: "Player One", scope: { season_start: start, season_end: end } };
       },
       staticRouteId: () => "p1",
-      updateStaticQuery() {},
+      updateStaticQuery: (query, replace, preserveHash) => queryUpdates.push([query.toString(), replace, preserveHash]),
     },
     "./player-profile-view": { PlayerProfileView() {} },
     "react/jsx-runtime": { jsx, jsxs: jsx, Fragment: Symbol("Fragment") },
   }, {
-    window: { location: { pathname: "/players/p1", search: "?season=S21" } },
+    window: { location: { pathname: "/players/p1", search: `?${search}`, hash: "#profile-boards" } },
     document: { title: "" },
   });
 
@@ -298,6 +300,15 @@ test("the player profile first request follows the URL season", async () => {
   const loaded = await element.props.load();
   assert.deepEqual(playerRequests, [["p1", "S21", "S21"]]);
   assert.equal(loaded.initialPlayer.scope.season_start, "S21");
+
+  const playerBrowser = element.props.children(loaded);
+  const view = playerBrowser.type(playerBrowser.props);
+  assert.equal(Object.hasOwn(view.props, "minimumAppearances"), false);
+  view.props.onRangeChange("S22", "S23");
+  assert.deepEqual(queryUpdates, [
+    ["season=S21", true, true],
+    ["season_start=S22&season_end=S23", false, true],
+  ]);
 });
 
 test("static page URLs keep query strings and fragments after the trailing slash", () => {

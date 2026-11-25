@@ -1,0 +1,162 @@
+.panel {
+  min-width: 0;
+  border: 1px solid var(--line);
+  background: var(--ink-soft);
+  color: var(--text);
+}
+
+.heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  min-height: 48px;
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--line);
+  background: var(--panel);
+}
+
+.heading h2 {
+  margin: 0;
+  color: var(--text);
+  font-size: 17px;
+  line-height: 1.35;
+  font-weight: 650;
+}
+
+.heading p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.figure {
+  margin: 0;
+  padding: 8px 10px 10px;
+}
+
+.chartDesktop,
+.chartMobile {
+  display: block;
+  width: 100%;
+  height: auto;
+  color: var(--muted);
+  font-family: inherit;
+  font-variant-numeric: tabular-nums;
+}
+
+.chartMobile { display: none; }
+
+.grid,
+.gridVertical {
+  stroke: var(--line);
+  stroke-width: 1;
+}
+
+.zeroGrid {
+  stroke: var(--line-strong);
+  stroke-width: 1.2;
+}
+
+.line {
+  fill: none;
+  stroke: var(--mint);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.point {
+  fill: var(--mint);
+  stroke: var(--ink-soft);
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+}
+
+.pendingPoint {
+  fill: var(--ink-soft);
+  stroke: var(--mint);
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+}
+
+.pointTarget { cursor: pointer; touch-action: manipulation; }
+
+.pointFocusRing {
+  fill: none;
+  stroke: transparent;
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+}
+
+.pointFocusRingActive { stroke: var(--gold); }
+
+.pointTarget:focus-visible .pointFocusRing { stroke: var(--gold); }
+
+.tooltip rect {
+  fill: var(--panel-strong);
+  stroke: var(--line-strong);
+  stroke-width: 1;
+}
+
+.tooltip text {
+  fill: var(--text);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.yTick,
+.xTick {
+  fill: var(--muted);
+  font-size: 12px;
+}
+
+.axisLabel {
+  fill: var(--text);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.figure figcaption {
+  margin: 0 0 2px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.5;
+  text-align: center;
+}
+
+.empty {
+  margin: 0;
+  padding: 36px 16px;
+  color: var(--muted);
+  font-size: 14px;
+  text-align: center;
+}
+
+.screenReaderOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (max-width: 560px) {
+  .heading { padding-inline: 12px; }
+  .figure { padding-inline: 4px; }
+}
+
+@media (max-width: 760px) {
+  .chartDesktop { display: none; }
+  .chartMobile { display: block; }
+  .chartMobile .yTick, .chartMobile .xTick { font-size: 14px; }
+  .chartMobile .axisLabel { font-size: 16px; }
+  .chartMobile .tooltip text { font-size: 16px; }
+}

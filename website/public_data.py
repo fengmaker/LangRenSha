@@ -25,7 +25,7 @@ from website.api.photos import photo_for
 
 
 ROOT = Path(__file__).resolve().parents[1]
-ANALYTICS_VERSION = 22
+ANALYTICS_VERSION = 23
 GAME_SCHEMA_VERSION = 1
 
 STATS_METHODOLOGY = [

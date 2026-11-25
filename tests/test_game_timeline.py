@@ -10,6 +10,26 @@ from scripts.game_timeline import build_game_timeline
 ROOT = Path(__file__).resolve().parents[1]
 
 
+@pytest.mark.parametrize('published', [False, True])
+def test_observed_magic_duel_actions_follow_the_games_night_order(published):
+    order = ['magician_exchange', 'magic_duel_wolf_sorcerer_swap', 'wolf_attack', 'witch_poison', 'seer_check']
+    source = {'board': 's23_magic_duel', 'seats': [], 'rounds': [{'number': 1, 'day': [], 'night': [
+        event('magic_duel_wolf_sorcerer_swap', 'swap', 1, [2, 10]),
+        event('wolf_attack', 'attack', targets=[2]),
+        event('seer_check', 'check', 7, [3], '好人'),
+        event('witch_poison', 'pass', 10),
+        event('magician_exchange', 'exchange', 3, [6, 7]),
+    ]}]}
+    if published:
+        source['night_slot_order'] = order
+    else:
+        source['_publication_context'] = {'night_slot_order': order}
+    before = deepcopy(source)
+    items = build_game_timeline(source)['phases'][0]['items']
+    assert [item['events'][0]['slot'] for item in items] == order
+    assert source == before
+
+
 @pytest.mark.parametrize('board', ['masquerade', 's21_masquerade', 's23_masquerade'])
 def test_dancer_defines_pool_before_mask_verification_and_takeover_attack(board):
     source = {'board': board, 'seats': [

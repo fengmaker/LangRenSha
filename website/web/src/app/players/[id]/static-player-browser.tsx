@@ -7,12 +7,6 @@ import type { PlayerDetail, SnapshotManifest } from "@/lib/types";
 import { fetchPlayerRange, fetchSnapshotManifest, staticRouteId, updateStaticQuery } from "@/lib/static-browser";
 import { PlayerProfileView } from "./player-profile-view";
 
-function nonNegativeInteger(value: string | null): number {
-  if (value === null || !/^\d+$/.test(value)) return 0;
-  const number = Number(value);
-  return Number.isSafeInteger(number) && number >= 0 ? number : 0;
-}
-
 function resolvePlayerRange(search: URLSearchParams, seasons: string[], defaultStart: string) {
   const latest = seasons.at(-1) ?? defaultStart;
   const legacySeason = search.get("season");
@@ -28,7 +22,6 @@ function LoadedPlayerBrowser({ id, defaultStart, manifest, initialPlayer }: { id
   const search = useSearchParams();
   const seasons = manifest.seasons.map((item) => item.id);
   const { latest, rawStart, start, rawEnd, end } = resolvePlayerRange(search, seasons, defaultStart);
-  const minimum = nonNegativeInteger(search.get("minimum_appearances"));
   const [player, setPlayer] = useState(initialPlayer);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -38,12 +31,12 @@ function LoadedPlayerBrowser({ id, defaultStart, manifest, initialPlayer }: { id
     let changed = false;
     if (rawStart !== start) { next.set("season_start", start); changed = true; }
     if (rawEnd !== "latest" && search.get("season_end") && rawEnd !== end) { next.set("season_end", end); changed = true; }
-    if (search.get("minimum_appearances") && String(minimum) !== search.get("minimum_appearances")) {
-      if (minimum) next.set("minimum_appearances", String(minimum)); else next.delete("minimum_appearances");
+    if (next.has("minimum_appearances")) {
+      next.delete("minimum_appearances");
       changed = true;
     }
-    if (changed) updateStaticQuery(next, true);
-  }, [rawStart, start, rawEnd, end, minimum, search]);
+    if (changed) updateStaticQuery(next, true, true);
+  }, [rawStart, start, rawEnd, end, search]);
 
   useEffect(() => {
     const resolvedEnd = end === "latest" ? latest : end;
@@ -59,19 +52,18 @@ function LoadedPlayerBrowser({ id, defaultStart, manifest, initialPlayer }: { id
     return () => { active = false; };
   }, [id, start, end, latest, player.scope?.season_start, player.scope?.season_end]);
 
-  function applyRange(nextStart: string, nextEnd: string, nextMinimum: number) {
+  function applyRange(nextStart: string, nextEnd: string) {
     const query = new URLSearchParams(search.toString());
     query.delete("season");
     query.set("season_start", nextStart);
     query.set("season_end", nextEnd);
-    if (nextMinimum > 0) query.set("minimum_appearances", String(nextMinimum));
-    else query.delete("minimum_appearances");
-    updateStaticQuery(query);
+    query.delete("minimum_appearances");
+    updateStaticQuery(query, false, true);
   }
 
   if (error) return <div className="page-wrap" role="alert"><p>{error}</p><a href="">刷新页面</a></div>;
   if (loading || player.scope?.season_start !== start || player.scope?.season_end !== end) return <p className="page-wrap" role="status">正在载入选手统计范围…</p>;
-  return <PlayerProfileView player={player} start={start} end={rawEnd === "latest" ? "latest" : end} minimumAppearances={minimum} onRangeChange={applyRange} />;
+  return <PlayerProfileView player={player} start={start} end={rawEnd === "latest" ? "latest" : end} onRangeChange={applyRange} />;
 }
 
 async function loadPlayer() {
