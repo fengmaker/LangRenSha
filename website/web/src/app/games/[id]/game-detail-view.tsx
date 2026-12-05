@@ -1,3 +1,6 @@
+"use client";
+
+import { useEffect } from "react";
 import { ArchiveLink } from "@/components/archive-link";
 import { formatDate, gamePhaseLabel, gameTimeText, phaseLabel, winnerLabel } from "@/lib/format";
 import { EventBoard } from "@/components/event-board";
@@ -32,6 +35,14 @@ function finalWinnerLabel(value: string | null | undefined): string {
 }
 
 export function GameDetailView({ game }: { game: GameDetail }) {
+    useEffect(() => {
+      // The game is fetched after navigation, so its fragment target only exists now.
+      const target = document.getElementById(window.location.hash.slice(1));
+      if (target) {
+        target.scrollIntoView({ block: "start", behavior: "instant" });
+        target.focus({ preventScroll: true });
+      }
+    }, [game.id]);
     const sourceUrl = safeHttpUrl(game.source?.url);
     const endgamePhases = (game.endgame?.phases ?? []).filter((endgamePhase) =>
       !(endgamePhase.kind === "wolf_rush"
@@ -45,7 +56,7 @@ export function GameDetailView({ game }: { game: GameDetail }) {
     return <div className={"page-wrap detail-page " + styles.page}>
       <nav className="breadcrumb" aria-label="面包屑"><ArchiveLink href="/games">对局档案</ArchiveLink><span aria-hidden="true">/</span><span aria-current="page">{game.season} · {formatDate(game.date)}</span></nav>
       <header className="match-hero">
-        <div className="match-hero-main"><h1>{game.board?.name ?? "版型未知"}</h1><p className="match-date"><span>{game.season} · {phaseLabel(game.phase)}</span><time dateTime={game.date}>{formatDate(game.date)}</time><span>{game.game_number ? `第 ${game.game_number} 局` : "局次待核"}</span></p></div>
+        <div className="match-hero-main"><h1>{game.board?.name ?? "版型未知"}</h1><p className="match-date"><span>{game.season} · {phaseLabel(game.phase)}</span><time dateTime={game.date}>{formatDate(game.date)}</time><span>{game.game_number ? `第 ${game.game_number} 局` : "局次待核"}</span>{game.scoring_eligible === false ? <span>本局不计分</span> : null}</p></div>
         <div className="match-outcome" data-winner={game.winner ?? "unknown"}><span>本局结果</span><strong>{winnerLabel(game.winner)}</strong></div>
         <dl className="match-credits">
           <div><dt>解说</dt><dd>{game.commentators?.length ? game.commentators.join("、") : "未记录"}</dd></div>

@@ -1,47 +1,96 @@
 import { ArchiveLink } from "@/components/archive-link";
-import { DataScopeSummary } from "@/components/data-scope-summary";
-import { formatNumber } from "@/lib/format";
 import { GameArchiveList } from "@/components/game-archive-list";
-import styles from "./home.module.css";
+import { formatDate, formatNumber } from "@/lib/format";
+import { publicPath } from "@/lib/site-mode";
 import type { Overview } from "@/lib/types";
+import styles from "./home.module.css";
 
 export function HomeView({ data }: { data: Overview }) {
-  const totalGames = data.totals.games || 1;
-    return <div className={"page-wrap home-page " + styles.home}>
-      <section className="home-hero">
-        <div className="hero-copy"><h1>每一局，<br /><em>都有迹可循。</em></h1><p>把桌上的每一个座位、夜里的每一次选择、白天的每一张票，整理成可以查阅的赛事档案。</p><div className="hero-actions"><ArchiveLink className="button button-primary" href="/games">浏览全部对局 <span>↗</span></ArchiveLink><ArchiveLink className="text-link" href="/leaderboard">查看积分榜 <span>→</span></ArchiveLink><ArchiveLink className="text-link" href="/stats">阅读数据说明 <span>→</span></ArchiveLink></div></div>
-        <div className="hero-graphic" aria-label="12座位档案索引">
-          <div className="seat-orbit orbit-one" /><div className="seat-orbit orbit-two" />
-          <div className="hero-seats">{Array.from({ length: 12 }, (_, i) => <span key={i} className={"hero-seat hero-seat-" + i}>{String(i + 1).padStart(2, "0")}</span>)}</div>
-          <div className="hero-center"><span>档案</span></div>
+  const { totals, seasons, boards, recent_games: recentGames = [] } = data;
+  const latestDate = recentGames.find((game) => game.date)?.date;
+  const metrics = [
+    { label: "已整理对局", value: totals.games },
+    { label: "比赛日", value: totals.days },
+    { label: "选手档案", value: totals.players },
+    { label: "票型 / 投票", value: totals.ballots, secondary: totals.votes },
+  ];
+
+  return (
+    <>
+      <section className={styles.cover} aria-labelledby="archive-headline">
+        <div className={styles.coverCopy}>
+          <h1 id="archive-headline">狼人杀<br />大师赛档案</h1>
+          <p>每一局，都有迹可循。</p>
+          <div className={styles.coverActions}>
+            <ArchiveLink className={"button button-primary " + styles.coverButton} href="/games">浏览对局 <span className={styles.arrow} aria-hidden="true" /></ArchiveLink>
+            <ArchiveLink className={styles.coverLink} href="/leaderboard">查看积分榜 <span className={styles.arrow} aria-hidden="true" /></ArchiveLink>
+          </div>
+        </div>
+        <div className={styles.coverArt} aria-hidden="true">
+          <img src={publicPath("/art/cover-archive.webp")} alt="" width="1536" height="1024" fetchPriority="high" />
         </div>
       </section>
 
-      <section className="overview-section">
-        <div className="section-heading"><h2>档案概览</h2></div>
-        <DataScopeSummary range={`全部赛季${data.seasons.length ? ` · ${data.seasons.map((season) => season.id).join("、")}` : ""}`} gameCount={data.totals.games} latestDate={data.recent_games?.find((game) => game.date)?.date} />
-        <div className="metric-grid">
-          <article className="metric-card metric-feature"><span>已整理对局</span><strong>{formatNumber(data.totals.games)}</strong></article>
-          <article className="metric-card"><span>比赛日</span><strong>{formatNumber(data.totals.days)}</strong></article>
-          <article className="metric-card"><span>选手档案</span><strong>{formatNumber(data.totals.players)}</strong></article>
-          <article className="metric-card"><span>票型 / 投票</span><strong>{formatNumber(data.totals.ballots)}<small className="metric-inline"> / {formatNumber(data.totals.votes)}</small></strong></article>
-        </div>
-      </section>
+      <div className={"page-wrap " + styles.archive}>
+        <section aria-labelledby="recent-games-heading">
+          <div className={styles.sectionHeading}>
+            <h2 id="recent-games-heading">近期对局</h2>
+            <ArchiveLink className={styles.indexLink} href="/games">全部对局 <span className={styles.arrow} aria-hidden="true" /></ArchiveLink>
+          </div>
+          <GameArchiveList games={recentGames} empty="暂无近期比赛。" />
+        </section>
 
-      <section className="overview-split">
-        <div className="overview-block">
-          <div className="section-heading compact"><h2>版型分布</h2><ArchiveLink href="/stats" className="inline-link">查看数据 <span>→</span></ArchiveLink></div>
-          <div className="board-distribution">{data.boards.map((board, index) => <div className="board-row" key={board.code}><span className="board-order">{String(index + 1).padStart(2, "0")}</span><div className="board-row-main"><strong>{board.name}</strong><div className="bar-track"><span style={{ width: Math.max(0, Math.round(board.games / totalGames * 100)) + "%" }} /></div></div><b>{formatNumber(board.games)}</b></div>)}</div>
-        </div>
-        <div className="overview-block season-block">
-          <div className="section-heading compact"><h2>赛季索引</h2></div>
-          <div className="season-list">{data.seasons.map((season) => <ArchiveLink href={"/seasons/" + encodeURIComponent(season.id)} key={season.id} className="season-row"><span className="season-code">{season.id}</span><span><strong>{season.name}</strong><small>{formatNumber(season.days)} 个比赛日</small></span><span className="season-count">{formatNumber(season.games)}<small>局</small></span><span className="row-arrow">↗</span></ArchiveLink>)}</div>
-        </div>
-      </section>
+        <section className={styles.overview} aria-labelledby="overview-heading">
+          <div className={styles.overviewHeading}>
+            <h2 id="overview-heading">档案概览</h2>
+            <p>
+              {seasons.length ? <span>收录赛季 {seasons.map((season) => season.id).join("、")}</span> : null}
+              {latestDate ? <span>最新对局 <time dateTime={latestDate}>{formatDate(latestDate)}</time></span> : null}
+            </p>
+          </div>
+          <dl className={styles.metrics}>
+            {metrics.map(({ label, value, secondary }) => (
+              <div key={label}>
+                <dt>{label}</dt>
+                <dd>{formatNumber(value)}{secondary !== undefined ? <small> / {formatNumber(secondary)}</small> : null}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
 
-      <section className="recent-section" aria-labelledby="recent-games-heading">
-        <div className="section-heading"><h2 id="recent-games-heading">近期比赛</h2><ArchiveLink className="button button-outline" href="/games">全部对局 <span>→</span></ArchiveLink></div>
-        <GameArchiveList games={data.recent_games ?? []} empty="暂无近期比赛。" />
-      </section>
-    </div>;
+        <div className={styles.index}>
+          <section aria-labelledby="season-index-heading">
+            <div className={styles.sectionHeading}><h2 id="season-index-heading">赛季索引</h2></div>
+            <ul className={styles.seasons}>
+              {seasons.map((season) => (
+                <li key={season.id}>
+                  <ArchiveLink href={"/seasons/" + encodeURIComponent(season.id)} className={styles.season}>
+                    <span className={styles.seasonCode}>{season.id}</span>
+                    <span><strong>{season.name}</strong><small>{formatNumber(season.days)} 个比赛日</small></span>
+                    <span className={styles.seasonCount}>{formatNumber(season.games)} 局</span>
+                    <span className={styles.arrow} aria-hidden="true" />
+                  </ArchiveLink>
+                </li>
+              ))}
+            </ul>
+          </section>
+          <section aria-labelledby="board-distribution-heading">
+            <div className={styles.sectionHeading}>
+              <h2 id="board-distribution-heading">版型分布</h2>
+              <ArchiveLink href="/stats" className={styles.indexLink}>查看数据说明 <span className={styles.arrow} aria-hidden="true" /></ArchiveLink>
+            </div>
+            <ul className={styles.distribution}>
+              {boards.map((board) => (
+                <li key={board.code}>
+                  <span>{board.name}</span>
+                  <span className={styles.boardTrack} aria-hidden="true"><span style={{ width: (board.games / (totals.games || 1)) * 100 + "%" }} /></span>
+                  <strong>{formatNumber(board.games)} 局</strong>
+                </li>
+              ))}
+            </ul>
+          </section>
+        </div>
+      </div>
+    </>
+  );
 }

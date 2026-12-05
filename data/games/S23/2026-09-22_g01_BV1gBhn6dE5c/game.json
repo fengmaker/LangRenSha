@@ -352,10 +352,14 @@
       "day": [
         {
           "slot": "sheriff_candidates",
-          "action": "unknown",
+          "action": "register",
           "actor": null,
-          "targets": [],
-          "result": null,
+          "targets": [
+            4,
+            11,
+            12
+          ],
+          "result": "退水后参加正式警徽投票的候选人。",
           "start_seat": null,
           "direction": null,
           "random_point": null,
@@ -364,7 +368,7 @@
           "votes": [],
           "effects": [],
           "slot_label": "上警名单",
-          "description": "第一天白天，上警名单：记录未知"
+          "description": "第一天白天，上警名单：登记上警；目标 4 号、11 号、12 号"
         },
         {
           "slot": "sheriff_vote",
@@ -1376,10 +1380,10 @@
         },
         {
           "slot": "hunter_shot",
-          "action": "unknown",
+          "action": "unavailable",
           "actor": 11,
           "targets": [],
-          "result": null,
+          "result": "11号猎人是末神，被放逐后立即终局，无开枪窗口。",
           "start_seat": null,
           "direction": null,
           "random_point": null,
@@ -1388,7 +1392,8 @@
           "votes": [],
           "effects": [],
           "slot_label": "猎人开枪",
-          "description": "第四天白天，猎人开枪：记录未知；行动者 11 号"
+          "description": "第四天白天，猎人开枪：行动不可用；行动者 11 号",
+          "blocked_by_game_end": true
         },
         {
           "slot": "badge",
@@ -1538,7 +1543,11 @@
         "number": 1,
         "stage": "initial",
         "status": "complete",
-        "candidates": null,
+        "candidates": [
+          4,
+          11,
+          12
+        ],
         "eligible_voters": [
           1,
           2,
@@ -1840,7 +1849,9 @@
   },
   "data_notes": [
     "部分行动仍为未知，保留来源状态。",
-    "夜间槽位排列用于归档，不表示已确认各技能的精确发动顺序。"
+    "夜间槽位排列用于归档，不表示已确认各技能的精确发动顺序。",
+    "原片104:04至104:08，11号猎人被放逐后法官直接宣布狼人屠神获胜。",
+    "原片29:58至30:22，法官宣布从4、11、12号中投票，1、2、10号均投4号。"
   ],
   "rules_state": {
     "living": [
@@ -2087,7 +2098,7 @@
         "status": "unknown",
         "reason": "no_applicable_rule",
         "legal_targets": null,
-        "review_required": true
+        "review_required": false
       },
       {
         "round": 1,
@@ -2701,10 +2712,10 @@
         "round": 4,
         "phase": "day",
         "slot": "hunter_shot",
-        "status": "available",
-        "reason": "hunter_not_poisoned",
+        "status": "unavailable",
+        "reason": "blocked_by_game_end",
         "legal_targets": null,
-        "review_required": true
+        "review_required": false
       },
       {
         "round": 4,
@@ -2863,5 +2874,10 @@
       "success_needs_review": false
     }
   ],
-  "bluff_review_available": true
+  "bluff_review_available": true,
+  "terminal_observation": {
+    "round": 4,
+    "phase": "day"
+  },
+  "terminal_events": []
 }

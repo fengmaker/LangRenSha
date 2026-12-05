@@ -1,15 +1,12 @@
-.statsPage {
-  --stats-copy: #c6d2ca;
-  --stats-muted: #aab9b0;
-}
+.statsPage { --stats-copy: var(--text); --stats-muted: var(--muted); }
 
 .statsPage :global(.page-intro) { align-items: center; margin-bottom: 26px; }
 .statsPage :global(.page-intro) h1 { margin-bottom: 0; }
 
-.filterPanel { padding: 22px 24px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); }
+.filterPanel { padding-block: 18px; border-block: 1px solid var(--line-strong); }
 .filterHeading { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 20px; }
 .filterHeading h2 { margin: 0; font-size: 17px; font-weight: 550; }
-.scopeBadge { padding: 5px 10px; border: 1px solid rgba(124, 225, 191, .16); border-radius: 5px; color: var(--mint); background: rgba(124, 225, 191, .05); font-size: 13px; }
+.scopeBadge { color: var(--mint); font-size: 14px; font-variant-numeric: tabular-nums; }
 .rangeForm { display: grid; grid-template-columns: minmax(0, 1fr) 20px minmax(0, 1fr) auto; align-items: end; gap: 16px; }
 .rangeForm select { height: 46px; }
 .rangeForm :global(.button) { min-height: 46px; padding-inline: 24px; }
@@ -26,7 +23,7 @@
 .wolfSummary > strong { color: var(--rose); }
 
 .calculationGuide { padding-top: 32px; }
-.calculationGuide > h2 { margin: 0 0 18px; font-size: 24px; font-weight: 550; }
+.calculationGuide > h2 { margin: 0 0 18px; font: 600 26px/1.35 var(--editorial); }
 .guideFormulas { display: flex; flex-wrap: wrap; gap: 24px 64px; margin: 0; padding: 20px 0; border-block: 1px solid var(--line); }
 .guideFormulas > div { display: grid; gap: 12px; min-width: 0; }
 .guideFormulas dt { color: var(--stats-copy); font-size: 15px; font-weight: 500; }
@@ -36,17 +33,18 @@
 .rulesLink a { color: var(--mint); text-decoration: underline; text-underline-offset: 4px; }
 
 .section { padding-top: 38px; }
-.section > h2 { margin: 0 0 18px; font-size: 24px; font-weight: 550; }
+.section > h2 { margin: 0 0 18px; font: 600 26px/1.35 var(--editorial); }
 .tableWrap, .releaseWrap { max-width: 100%; overflow-x: auto; overscroll-behavior-inline: contain; }
 .tableWrap { border: 1px solid var(--line); border-radius: 10px; background: var(--panel); }
 .boardTable, .releaseTable { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
 .boardTable { min-width: 680px; }
-.boardTable th, .boardTable td { padding: 18px 22px; border-bottom: 1px solid var(--line); text-align: center; white-space: nowrap; font-size: 15px; }
+.boardTable th, .boardTable td { padding: 14px 20px; border-bottom: 1px solid var(--line); text-align: right; white-space: nowrap; font-size: 15px; }
+.boardTable th:first-child { text-align: left; }
 .boardTable thead th { padding-block: 15px; color: var(--stats-muted); background: rgba(255, 255, 255, .025); font-size: 14px; font-weight: 400; }
 .boardTable tbody th { font-weight: 500; }
 .boardTable td { color: var(--stats-copy); font-family: var(--mono); }
 .boardTable tbody tr:last-child > *, .releaseTable tbody tr:last-child > * { border-bottom: 0; }
-.boardTable tbody tr:hover { background: rgba(124, 225, 191, .025); }
+.boardTable tbody tr:hover { background: var(--mint-tint); }
 .boardTable .goodRate { color: var(--mint); }
 .boardTable .wolfRate { color: var(--rose); }
 
@@ -56,7 +54,7 @@
 .roleCard > strong { font: 500 27px/1.15 var(--mono); }
 
 .detailsGroup { display: grid; gap: 12px; margin-top: 38px; }
-.details { min-width: 0; border: 1px solid var(--line); border-radius: 8px; background: rgba(16, 30, 30, .55); }
+.details { min-width: 0; border: 1px solid var(--line); border-radius: 8px; background: light-dark(var(--ink-soft), rgba(16, 30, 30, .55)); }
 .details > summary { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 18px 22px; color: var(--stats-copy); font-size: 15px; list-style: none; cursor: pointer; }
 .details > summary::-webkit-details-marker { display: none; }
 .details > summary > span { color: var(--stats-muted); font-size: 18px; transition: transform .15s ease; }
@@ -81,7 +79,6 @@
 }
 
 @media (max-width: 760px) {
-  .filterPanel { padding: 20px; }
   .rangeForm { grid-template-columns: minmax(0, 1fr) 16px minmax(0, 1fr); gap: 16px 10px; }
   .rangeForm :global(.button) { grid-column: 1 / -1; }
   .summaryGrid { gap: 10px; }
@@ -97,7 +94,6 @@
 @media (max-width: 520px) {
   .statsPage :global(.page-intro) { gap: 16px; }
   .statsPage :global(.intro-action) :global(.button) { padding-inline: 12px; }
-  .filterPanel { padding: 18px 16px; }
   .summaryGrid { gap: 8px; }
   .summaryCard { gap: 12px; padding: 16px 10px; border-radius: 8px; }
   .summaryCard > span { font-size: 13px; }

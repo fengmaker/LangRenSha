@@ -370,10 +370,14 @@
       "day": [
         {
           "slot": "sheriff_candidates",
-          "action": "unknown",
+          "action": "register",
           "actor": null,
-          "targets": [],
-          "result": null,
+          "targets": [
+            3,
+            4,
+            5
+          ],
+          "result": "退水后参加正式警徽投票的候选人。",
           "start_seat": null,
           "direction": null,
           "random_point": null,
@@ -382,7 +386,7 @@
           "votes": [],
           "effects": [],
           "slot_label": "上警名单",
-          "description": "第一天白天，上警名单：记录未知"
+          "description": "第一天白天，上警名单：登记上警；目标 3 号、4 号、5 号"
         },
         {
           "slot": "sheriff_vote",
@@ -954,7 +958,11 @@
         "number": 1,
         "stage": "initial",
         "status": "complete",
-        "candidates": null,
+        "candidates": [
+          3,
+          4,
+          5
+        ],
         "eligible_voters": [
           8
         ],
@@ -1198,7 +1206,8 @@
   },
   "data_notes": [
     "部分行动仍为未知，保留来源状态。",
-    "夜间槽位排列用于归档，不表示已确认各技能的精确发动顺序。"
+    "夜间槽位排列用于归档，不表示已确认各技能的精确发动顺序。",
+    "原片24:17至24:34，法官宣布从3、4、5号中投票，8号投4号。"
   ],
   "rules_state": {
     "living": [
@@ -1408,7 +1417,7 @@
         "status": "unknown",
         "reason": "no_applicable_rule",
         "legal_targets": null,
-        "review_required": true
+        "review_required": false
       },
       {
         "round": 1,

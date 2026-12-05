@@ -202,13 +202,18 @@ def test_guard_rate_compares_choices_and_excludes_unknown_knife():
                 _event("wolf_attack", None, "unknown"),
             ], "day": []},
             {"number": 3, "night": [_event("guard", 1, "pass")], "day": []},
+            {"number": 4, "night": [
+                _event("guard", 1, "guard", targets=[2]),
+                _event("wolf_attack", None, "unavailable"),
+                _event("wolf_attack", None, "surrender"),
+            ], "day": []},
         ],
     )
 
     metrics = skill_metrics(game, _faction)[1]
-    assert metrics["guard_count"]["samples"] == [{"game_id": "skill-game", "positive": 2, "negative": 1}]
+    assert metrics["guard_count"]["samples"] == [{"game_id": "skill-game", "positive": 3, "negative": 1}]
     assert metrics["guard_knife_hits"]["numerator"] == 1
-    assert metrics["guard_knife_hit_rate"]["denominator"] == 1
+    assert metrics["guard_knife_hit_rate"]["denominator"] == 2
     assert metrics["guard_knife_hit_rate"]["excluded"] == 1
 
 

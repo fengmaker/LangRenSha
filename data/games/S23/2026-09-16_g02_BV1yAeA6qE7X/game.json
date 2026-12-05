@@ -613,7 +613,14 @@
           "speech_scope": null,
           "availability": null,
           "votes": [],
-          "effects": [],
+          "effects": [
+            {
+              "kind": "poison_death",
+              "intended_target": 5,
+              "dead_seat": 6,
+              "shield_actor": null
+            }
+          ],
           "slot_label": "女巫毒药",
           "description": "第一天夜晚，女巫毒药：使用毒药；行动者 12 号；目标 5 号"
         },
@@ -637,10 +644,13 @@
         },
         {
           "slot": "magician_exchange",
-          "action": "unknown",
+          "action": "exchange",
           "actor": 5,
-          "targets": [],
-          "result": null,
+          "targets": [
+            5,
+            6
+          ],
+          "result": "5号魔术师交换自己与6号狼人的号码。",
           "start_seat": null,
           "direction": null,
           "random_point": null,
@@ -649,7 +659,7 @@
           "votes": [],
           "effects": [],
           "slot_label": "魔术师交换",
-          "description": "第一天夜晚，魔术师交换：记录未知；行动者 5 号"
+          "description": "第一天夜晚，魔术师交换：交换；行动者 5 号；目标 5 号、6 号"
         },
         {
           "slot": "guile_exchange",
@@ -2005,7 +2015,8 @@
   },
   "data_notes": [
     "部分行动仍为未知，保留来源状态。",
-    "夜间槽位排列用于归档，不表示已确认各技能的精确发动顺序。"
+    "夜间槽位排列用于归档，不表示已确认各技能的精确发动顺序。",
+    "原片98:39至98:49法官复盘：5、6号交换号码，毒药原目标5号，实际出局6号狼人。"
   ],
   "rules_state": {
     "living": [
@@ -2459,7 +2470,7 @@
         "status": "unknown",
         "reason": "no_applicable_rule",
         "legal_targets": null,
-        "review_required": true
+        "review_required": false
       },
       {
         "round": 2,

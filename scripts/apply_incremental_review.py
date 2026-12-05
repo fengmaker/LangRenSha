@@ -474,6 +474,8 @@ def _final_game(formal: dict, media_manifest: dict, review_record: dict, root: P
             or not isinstance(media["url"], str) or not media["url"]):
         raise ReviewApplyError(f"{review_record['review_id']} 媒体来源与复核身份不一致")
     game["schema_version"] = 1
+    if dossier.get("scoring_eligible") is False:
+        game["scoring_eligible"] = False
     game["bluff_review_available"] = True
     game["source"]["media"] = [media]
     game["supplemental_events"] = supplemental_events

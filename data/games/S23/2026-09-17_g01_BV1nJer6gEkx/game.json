@@ -384,10 +384,10 @@
         },
         {
           "slot": "sheriff_result",
-          "action": "unknown",
+          "action": "deferred",
           "actor": null,
           "targets": [],
-          "result": null,
+          "result": "6号自爆中断首日警长竞选，延期至次日。",
           "start_seat": null,
           "direction": null,
           "random_point": null,
@@ -396,7 +396,7 @@
           "votes": [],
           "effects": [],
           "slot_label": "警长结果",
-          "description": "第一天白天，警长结果：记录未知"
+          "description": "第一天白天，警长结果：竞选延期"
         },
         {
           "slot": "night_deaths",
@@ -752,10 +752,10 @@
         },
         {
           "slot": "badge",
-          "action": "unknown",
+          "action": "none",
           "actor": null,
           "targets": [],
-          "result": null,
+          "result": "badge_destroyed",
           "start_seat": null,
           "direction": null,
           "random_point": null,
@@ -764,7 +764,7 @@
           "votes": [],
           "effects": [],
           "slot_label": "警徽",
-          "description": "第二天白天，警徽：记录未知"
+          "description": "第二天白天，警徽：没有结果"
         },
         {
           "slot": "speech_order",
@@ -1671,12 +1671,12 @@
     "days": [
       {
         "day": 1,
-        "sheriff": "unknown",
+        "sheriff": "deferred",
         "exile": "interrupted_self_destruct"
       },
       {
         "day": 2,
-        "sheriff": "not_applicable",
+        "sheriff": "badge_lost",
         "exile": "interrupted_self_destruct"
       },
       {
@@ -1714,7 +1714,8 @@
   },
   "data_notes": [
     "部分行动仍为未知，保留来源状态。",
-    "夜间槽位排列用于归档，不表示已确认各技能的精确发动顺序。"
+    "夜间槽位排列用于归档，不表示已确认各技能的精确发动顺序。",
+    "原片37:19法官宣布警徽流失，终局71:41至71:44复述5号吞毒自爆后流徽。"
   ],
   "rules_state": {
     "living": [
@@ -1984,7 +1985,7 @@
         "status": "unknown",
         "reason": "no_applicable_rule",
         "legal_targets": null,
-        "review_required": true
+        "review_required": false
       },
       {
         "round": 1,
@@ -2218,7 +2219,7 @@
         "status": "unknown",
         "reason": "no_applicable_rule",
         "legal_targets": null,
-        "review_required": true
+        "review_required": false
       },
       {
         "round": 2,

@@ -56,7 +56,14 @@ def ballot_html(item: dict, seats: dict) -> str:
     ballot = item['ballot']
     missing = ballot.get('unrecorded_voters') or []
     gap = '<p class="muted">待核票型：' + '、'.join(f'{n}号' for n in missing) + '。</p>' if missing else ''
-    note = f'<p class="table-note">{esc(item["note"])}</p>' if item.get('note') else ''
+    notes = []
+    if candidates := ballot.get('candidates'):
+        notes.append('本轮候选为' + '、'.join(f'{n}号' for n in candidates) + '。')
+    if tied := ballot.get('tied_candidates'):
+        notes.append('、'.join(f'{n}号' for n in tied) + '平票。')
+    if item.get('note'):
+        notes.append(item['note'])
+    note = f'<p class="table-note">{esc("".join(notes))}</p>' if notes else ''
     return (f'<article class="flow-ballot" data-slot="{esc(item["slot"])}"><h4>{esc(item["title"])}</h4>'
             f'<div class="table-wrap"><table class="ballot-grid {"wide" if len(votes) > 6 else ""}">'
             f'<thead><tr><th>投票座位</th>{"".join(head)}</tr></thead>'
@@ -159,6 +166,10 @@ def game_card(game: dict, *, season: str, root: Path, review_id: str) -> str:
     date = dossier.get('date') or entry.get('labels', {}).get('event_date_candidate') or '日期未知'
     number = dossier.get('game_number') or entry.get('labels', {}).get('game_number_candidate') or '未知'
     winner = {'good': '好人胜', 'werewolf': '狼人胜', 'draw': '平局'}.get(dossier.get('winner'), '胜方待核')
+    scoring_note = ''
+    if dossier.get('scoring_eligible') is False:
+        extra = '决赛周加赛 · ' if dossier.get('phase') == 'finals_week' and number == 4 else ''
+        scoring_note = f'<p class="muted">{extra}不计积分</p>'
     video = f'https://www.bilibili.com/video/{entry["bvid"]}/?p={int(entry.get("page", 1))}'
     subtitle = next((file for file in dossier.get('files', [])
                      if file.get('role') == 'subtitle' and 'page' in file), None)
@@ -168,7 +179,7 @@ def game_card(game: dict, *, season: str, root: Path, review_id: str) -> str:
         subtitle_video = f'https://www.bilibili.com/video/{subtitle_bvid}/?p={subtitle["page"]}'
         subtitle_link = f'<p><a href="{esc(subtitle_video)}" target="_blank" rel="noopener">打开复盘字幕对应的录像 ↗</a></p>'
     return f'''<main class="game-card" data-review-id="{esc(review_id)}" hidden>
-<section class="card game-heading"><div><p class="eyebrow">{esc(season)} · 逐局复核</p><h1>{esc(date)} 第{esc(number)}局 <span style="white-space:nowrap">· {esc(board)}</span></h1><p class="muted">解说：{esc('、'.join(dossier.get('commentators') or []) or '未知')} · 法官：{esc(dossier.get('referee') or '未知')} · <a href="{esc(video)}" target="_blank" rel="noopener">打开原视频 ↗</a></p></div><span class="winner">{winner}</span></section>
+<section class="card game-heading"><div><p class="eyebrow">{esc(season)} · 逐局复核</p><h1>{esc(date)} 第{esc(number)}局 <span style="white-space:nowrap">· {esc(board)}</span></h1>{scoring_note}<p class="muted">解说：{esc('、'.join(dossier.get('commentators') or []) or '未知')} · 法官：{esc(dossier.get('referee') or '未知')} · <a href="{esc(video)}" target="_blank" rel="noopener">打开原视频 ↗</a></p></div><span class="winner">{winner}</span></section>
 <section class="card"><div class="section-head"><h2>身份截图</h2><span>点击图片可放大</span></div>{''.join(figures)}</section>
 <section class="card"><h2>座位身份与悍跳复核</h2><div class="table-wrap"><table class="seats"><thead><tr><th>座位</th><th>选手</th><th>真实身份</th><th>阵营</th></tr></thead><tbody>{seat_html(dossier)}</tbody></table></div>{bluff_controls_html(dossier)}</section>
 <section class="card game-flow"><h2>对局流程</h2>{timeline_html(dossier, candidate['voting'], candidate.get('endgame'))}</section>

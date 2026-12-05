@@ -55,6 +55,10 @@ def scope_games(games: list[dict[str, Any]], season: str | list[str], phase: str
     return sorted(selected, key=_game_sort_key)
 
 
+def is_scoring_game(game: dict[str, Any]) -> bool:
+    return game.get("scoring_eligible") is not False
+
+
 def _game_sort_key(game: dict[str, Any]) -> tuple[Any, ...]:
     number = game.get("game_number")
     return (str(game.get("date") or ""), number is None, number if number is not None else 0,
@@ -233,7 +237,9 @@ def _player_rank_value(acc: dict[str, Any], key: str) -> tuple[int | Fraction | 
         return ((metric["numerator"], metric["denominator"]) if metric["excluded"] == 0 else (None, 0))
     known_results = acc["wins"] + acc["losses"]
     if key == "points":
-        return (acc["points_half"], known_results) if known_results else (None, 0)
+        scoring_results = acc["scoring_results"]
+        decided = scoring_results["win"] + scoring_results["loss"]
+        return (acc["points_half"], decided) if decided else (None, 0)
     if key == "wins":
         return (acc["wins"], known_results) if known_results else (None, 0)
     if key == "losses":
@@ -353,7 +359,7 @@ def _daily_points_ranks(games: list[dict[str, Any]]) -> dict[str, dict[str, int]
     points_half: dict[str, int] = defaultdict(int)
     decided_games: dict[str, int] = defaultdict(int)
     result: dict[str, dict[str, int]] = defaultdict(dict)
-    for game_date, date_games in groupby(games, key=lambda game: game.get("date")):
+    for game_date, date_games in groupby(filter(is_scoring_game, games), key=lambda game: game.get("date")):
         if not isinstance(game_date, str):
             continue
         try:
@@ -463,7 +469,8 @@ def _new_player_acc(seat: dict[str, Any], game_count: int) -> dict[str, Any]:
         "id": _seat_person_id(seat), "name": seat.get("name", ""),
         "appearances": 0, "wins": 0, "losses": 0, "pending_games": 0,
         "werewolf_appearances": 0,
-        "points_half": 0, "pending_game_ids": [],
+        "points_half": 0, "scoring_results": {"win": 0, "loss": 0, "unknown": 0},
+        "pending_game_ids": [],
         "total_win_rate": _new_metric(),
         "roles": defaultdict(lambda: {"appearances": 0, "wins": 0, "losses": 0, "pending_games": 0,
                                        "game_ids": [], "pending_game_ids": [],
@@ -549,6 +556,7 @@ def _accumulate(games: list[dict[str, Any]], season: str | list[str], phase: str
 
     for game in scoped:
         game_id = str(game.get("id", ""))
+        scoring_eligible = is_scoring_game(game)
         seats = game.get("seats") or []
         information_roles = _information_seats(seats)
         game_players: dict[str, tuple[dict[str, Any], dict[str, Any]]] = {}
@@ -599,7 +607,9 @@ def _accumulate(games: list[dict[str, Any]], season: str | list[str], phase: str
                 _add_excluded(acc["werewolf_draw"])
                 _add_excluded(acc["werewolf_self_explosion"])
             result = _result(faction, game.get("winner"))
-            acc["points_half"] += _score_half_points(faction, result) or 0
+            if scoring_eligible:
+                acc["scoring_results"][result] += 1
+                acc["points_half"] += _score_half_points(faction, result) or 0
             if result == "win":
                 acc["wins"] += 1
                 role_acc["wins"] += 1
@@ -809,7 +819,7 @@ def _methodology_notes(games: list[dict[str, Any]]) -> list[str]:
     unresolved = unknown_candidates - candidate_evidence
     notes = [
         "胜负依据每位玩家的个人胜利阵营与整局胜方；混血按其个人胜利阵营计分。",
-        "整季榜累计全部正式对局积分；狼人胜 +1.5，好人胜 +1，个人败 -1。决赛周冠军榜只累计决赛周对局。",
+        "整季榜累计全季计分对局的积分，决赛周冠军榜仅累计决赛周的计分对局。狼人胜 +1.5，好人胜 +1，个人败 -1。",
         "跟真预言家投票率只计算放逐票中好人且身份不是预言家或通灵师，并且双方同轮都有票权的轮次；按该局唯一真实预言家或通灵师的明确投向比较，同投向计入分子，本人弃票计为未同投向，信息神弃票时该轮不计，缺失投票记录列为排除。该指标在一定程度上反映站边情况，但分票、独立判断等会造成投向不同，不能据此直接判定站边对错。",
         "警徽票率只计算好人（预言家本人除外）有票权且该局唯一的预言家或通灵师是合法候选的轮次；PK 和技能复投均计入，明确弃票算失败。",
         "版型没有预言家或通灵师时不适用这两类比例；身份未记录或信息神不唯一时无法判定，符合票权条件的样本列为排除。",
@@ -882,11 +892,13 @@ def _serialize_player(acc: dict[str, Any], games: list[dict[str, Any]], phase: s
         seat = next(seat for seat in game.get("seats", []) if _seat_person_id(seat) == player_id)
         faction, faction_inferred = _effective_faction_detail(game, seat)
         result = _result(faction, game.get("winner"))
-        points_half = _score_half_points(faction, result)
-        if points_half is None:
-            cumulative_pending += 1
-        else:
-            cumulative_half_points += points_half
+        scoring_eligible = is_scoring_game(game)
+        points_half = _score_half_points(faction, result) if scoring_eligible else None
+        if scoring_eligible:
+            if points_half is None:
+                cumulative_pending += 1
+            else:
+                cumulative_half_points += points_half
         ledger.append({
             "game_id": game.get("id"), "season": game.get("season"),
             "date": game.get("date"), "game_number": game.get("game_number"),
@@ -894,6 +906,7 @@ def _serialize_player(acc: dict[str, Any], games: list[dict[str, Any]], phase: s
             "role": seat.get("role"), "role_label": role_label(game, seat),
             "faction": faction, "faction_inferred": faction_inferred,
             "result": result,
+            "scoring_eligible": scoring_eligible,
             "points": points_half / 2 if points_half is not None else None,
             "cumulative_points": cumulative_half_points / 2,
             "pending_count": cumulative_pending,
@@ -906,7 +919,7 @@ def _serialize_player(acc: dict[str, Any], games: list[dict[str, Any]], phase: s
         "scope_games": acc["scope_games"],
         "wins": acc["wins"], "losses": acc["losses"], "pending_games": acc["pending_games"],
         "points": acc["points_half"] / 2,
-        "points_complete": acc["pending_games"] == 0,
+        "points_complete": acc["scoring_results"]["unknown"] == 0,
         "attendance": {
             "numerator": attendance_appearances, "denominator": len(attendance_games),
             "rate": attendance_appearances / len(attendance_games) if attendance_games else None,
@@ -1030,7 +1043,7 @@ def compute_player_summaries(games: list[dict[str, Any]], *, season: str = "S22"
                            "wins": acc["wins"], "losses": acc["losses"],
                            "pending_games": acc["pending_games"],
                            "points": acc["points_half"] / 2,
-                           "points_complete": acc["pending_games"] == 0,
+                           "points_complete": acc["scoring_results"]["unknown"] == 0,
                            "total_win_rate": _metric_result(acc["total_win_rate"]),
                            "werewolf_win_rate": _metric_result(acc["faction_win_rates"]["werewolf"]),
                            "good_win_rate": _metric_result(acc["faction_win_rates"]["good"]),
@@ -1061,28 +1074,27 @@ def build_leaderboard(games: list[dict[str, Any]], *, season: str = "S22",
     scoring_games = (scope_games(season_games, season, "finals_week")
                      if phase == "finals_week" else season_games)
     all_players, all_notes = _accumulate(season_games, season, "all")
-    if scoring_phase == "all":
-        scoring_players, scoring_notes = all_players, all_notes
-    else:
-        scoring_players, scoring_notes = _accumulate(scoring_games, season, scoring_phase)
+    scoring_players = (all_players if scoring_phase == "all" else
+                       _accumulate(scoring_games, season, scoring_phase)[0])
     rows = []
     for player_id, scoring_acc in scoring_players.items():
+        scoring_results = scoring_acc["scoring_results"]
+        scoring_appearances = sum(scoring_results.values())
+        if not scoring_appearances:
+            continue
         overall_acc = all_players[player_id]
         stats = _serialize_player(overall_acc, season_games, "all", all_notes,
                                   attendance_games=season_games)
-        scoring_stats = (stats if scoring_phase == "all" else
-                         _serialize_player(scoring_acc, scoring_games, scoring_phase,
-                                           scoring_notes, attendance_games=season_games))
         rows.append({
             "id": player_id, "name": overall_acc["name"], "appearances": stats["appearances"],
             "wins": stats["wins"], "losses": stats["losses"],
-            "pending_games": scoring_stats["pending_games"],
+            "pending_games": scoring_results["unknown"],
             "season_pending_games": stats["pending_games"],
-            "points": scoring_stats["points"], "points_complete": scoring_stats["points_complete"],
+            "points": scoring_acc["points_half"] / 2, "points_complete": scoring_results["unknown"] == 0,
             "_points_half": scoring_acc["points_half"],
-            "scoring_appearances": scoring_stats["appearances"],
-            "scoring_wins": scoring_stats["wins"], "scoring_losses": scoring_stats["losses"],
-            "scoring_pending_games": scoring_stats["pending_games"],
+            "scoring_appearances": scoring_appearances,
+            "scoring_wins": scoring_results["win"], "scoring_losses": scoring_results["loss"],
+            "scoring_pending_games": scoring_results["unknown"],
             "total_win_rate": stats["total_win_rate"],
             "werewolf_win_rate": stats["werewolf_win_rate"],
             "good_win_rate": stats["good_win_rate"], "attendance": stats["attendance"],
@@ -1103,11 +1115,11 @@ def build_leaderboard(games: list[dict[str, Any]], *, season: str = "S22",
     last_points: int | None = None
     last_rank = 0
     for index, item in enumerate(rows, start=1):
-        if item["_points_half"] != last_points:
+        points_half = item.pop("_points_half")
+        if points_half != last_points:
             last_rank = index
-            last_points = item["_points_half"]
+            last_points = points_half
         item["rank"] = last_rank
-        item.pop("_points_half")
     return rows
 
 

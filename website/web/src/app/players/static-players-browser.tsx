@@ -72,7 +72,7 @@ function LoadedPlayersBrowser({ overview, initialSeason, initialPlayers }: { ove
 
   return <div className={`page-wrap ${styles.directory}`}>
     <PageIntro title="选手索引" description="按赛季搜索选手并查看出场与胜率。" action={<ArchiveLink className="button button-outline" href={`/leaderboard?season=${encodeURIComponent(season)}&phase=all`}>查看积分榜 <span>→</span></ArchiveLink>} />
-    <section className="filter-panel player-filter-panel"><form method="get" action={publicPagePath("/players")} className="player-search-form" onSubmit={submit}>
+    <section className={`filter-panel player-filter-panel ${styles.filters}`}><form method="get" action={publicPagePath("/players")} className="player-search-form" onSubmit={submit}>
       <label className="filter-field filter-search"><span>选手姓名</span><input name="q" type="search" placeholder="搜索选手姓名" value={queryText} onChange={(event) => setQueryText(event.target.value)} /></label>
       <label className="filter-field"><span>赛季</span><select name="season" value={draftSeason} onChange={(event) => setDraftSeason(event.target.value)}>{seasons.map((item) => <option key={item.id} value={item.id}>{item.name} · {item.id}</option>)}</select></label>
       <button className="button button-primary" type="submit">筛选选手 <span>→</span></button>{q || season !== initialSeason ? <ArchiveLink className="clear-link" href="/players">清除</ArchiveLink> : null}

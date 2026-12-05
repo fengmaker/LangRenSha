@@ -17,6 +17,7 @@ from website.api.analytics import (
     build_leaderboard,
     compute_player_summaries,
     effective_faction,
+    is_scoring_game,
     role_label,
     scope_games,
 )
@@ -25,12 +26,12 @@ from website.api.photos import photo_for
 
 
 ROOT = Path(__file__).resolve().parents[1]
-ANALYTICS_VERSION = 23
+ANALYTICS_VERSION = 24
 GAME_SCHEMA_VERSION = 1
 
 STATS_METHODOLOGY = [
     "个人胜率、出场率、上警率与投票指标统一按整季统计，包含决赛周。",
-    "整季积分包含全部正式对局；决赛周另设冠军积分榜，只累计该周积分。狼人胜+1.5，好人胜+1，输-1。",
+    "整季榜累计全季计分对局的积分，决赛周冠军榜仅累计决赛周的计分对局。狼人胜+1.5，好人胜+1，输-1。",
     "混血儿按榜样阵营计算个人胜负与指标；零有效样本的比例显示为暂无样本。",
     "胜负按整局好人或狼人阵营记录汇总；未记录胜方与平局计入 unknown。",
     "投票记录为空表示档案没有票型，不能据此推断为零票。",
@@ -233,7 +234,15 @@ def build_public_data(root: Path | str = ROOT) -> dict[str, Any]:
     release_id = f"direct-{source_hash[:24]}"
     release = {"id": release_id, "published_at": None, "game_count": len(source_games),
                "source_hash": source_hash}
-    games = source_games
+    scoring_excluded_dates = {
+        season: set(catalog[season].get("scope", {}).get("scoring_excluded_dates", []))
+        for season in seasons
+    }
+    games = [
+        {**game, "scoring_eligible": False}
+        if game["date"] in scoring_excluded_dates[game["season"]] else game
+        for game in source_games
+    ]
     public_games = {game["id"]: _resolved_game(game, release_id) for game in games}
     games_by_season = {season: [game for game in games if game["season"] == season]
                        for season in seasons}
@@ -375,6 +384,9 @@ def build_public_data(root: Path | str = ROOT) -> dict[str, Any]:
             row["phases"] for row in season_rows if row["season"] == season) else [])
         bluff_stats = all_bluff_stats[season]
         for phase in phase_rows:
+            phase_games = scope_games(season_games, season, phase)
+            excluded_games = [game for game in phase_games if not is_scoring_game(game)]
+            excluded_dates = scoring_excluded_dates[season]
             leaderboard_items = build_leaderboard(season_games, season=season, phase=phase)
             for item in leaderboard_items:
                 item["photo"] = photo_for(item["name"], season)
@@ -384,7 +396,15 @@ def build_public_data(root: Path | str = ROOT) -> dict[str, Any]:
                 "season": season, "phase": phase,
                 "season_status": catalog[season].get("status", "unknown"),
                 "bluff_data_source": "final_games", "bluff_inference_version": None,
-                "game_count": len(scope_games(season_games, season, phase)),
+                "game_count": len(phase_games) - len(excluded_games),
+                "scoring_excluded_dates": sorted({
+                    game["date"] for game in excluded_games if game["date"] in excluded_dates
+                }),
+                "scoring_excluded_games": [
+                    {"date": game["date"], "game_number": game.get("game_number"),
+                     "board_name": game["board"]["name"]}
+                    for game in excluded_games if game["date"] not in excluded_dates
+                ],
                 "pending_games": sum(item["pending_games"] for item in leaderboard_items),
                 "scoring": {"werewolf_win": 1.5, "good_win": 1, "loss": -1},
                 "items": leaderboard_items,

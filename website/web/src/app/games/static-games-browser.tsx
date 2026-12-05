@@ -79,7 +79,7 @@ function LoadedGamesBrowser({ games, overview }: { games: { release_id: string; 
         <div className={styles.actions}><button className="button button-primary" type="submit">检索对局</button><ArchiveLink href="/games">清除条件</ArchiveLink></div>
       </form>
     </section>
-    <section className={styles.results} aria-labelledby="games-heading"><h2 id="games-heading">对局列表</h2>{validationError ? <div className="empty-state" role="alert"><p>{validationError}</p><p>请修正筛选条件后再检索。</p></div> : <><GameArchiveList games={result.items} /><Pagination page={result.page} pageSize={result.page_size} total={result.total} params={new URLSearchParams(search.toString())} /></>}</section>
+    <section className={styles.results} aria-labelledby="games-heading"><div className="section-heading compact"><h2 id="games-heading">对局列表</h2></div>{validationError ? <div className="empty-state" role="alert"><p>{validationError}</p><p>请修正筛选条件后再检索。</p></div> : <><GameArchiveList games={result.items} /><Pagination page={result.page} pageSize={result.page_size} total={result.total} params={new URLSearchParams(search.toString())} /></>}</section>
   </>;
 }
 

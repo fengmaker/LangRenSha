@@ -280,7 +280,8 @@ def _is_god(seat: dict[str, Any] | None) -> bool | None:
 
 
 def _guard_knife_hit(event: dict[str, Any], round_: dict[str, Any]) -> bool | None:
-    knives = [row for row in round_.get("night") or [] if row.get("slot") == "wolf_attack"]
+    knives = [row for row in round_.get("night") or []
+              if row.get("slot") == "wolf_attack" and row.get("action") != "surrender"]
     targets = event.get("targets") or []
     if len(knives) != 1 or len(targets) != 1 or type(targets[0]) is not int:
         return None

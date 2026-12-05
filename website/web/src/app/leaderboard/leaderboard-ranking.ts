@@ -4,9 +4,9 @@ export const leaderboardColumnGroups = [
   { label: "综合表现", columns: [
     ["points", "积分"],
     ["appearances", "整季出场"],
+    ["total_win_rate", "整季胜率"],
     ["attendance", "出场率"],
     ["wins", "总胜场"],
-    ["total_win_rate", "整季胜率"],
     ["sheriff_registration_rate", "上警率"],
   ] },
   { label: "好人表现", columns: [

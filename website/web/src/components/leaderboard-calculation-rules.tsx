@@ -18,7 +18,7 @@ export function LeaderboardCalculationRules({ scoring }: { scoring: Leaderboard[
         <span className="metric-term"><span className="metric-operator">+</span> 好人胜场 <span className="metric-operator">×</span> {scoring.good_win}</span>
         <span className="metric-term"><span className="metric-operator">{scoring.loss < 0 ? "−" : "+"}</span> 个人负场 <span className="metric-operator">×</span> {Math.abs(scoring.loss)}</span>
       </span>,
-      note: "按当前榜单范围累计；阵营或胜负待定的出场暂不计分。",
+      note: "仅累计当前榜单范围内计分且已结算的出场。",
     },
     { field: "整季出场", calculation: "选手整季参与的正式对局数" },
     { field: "出场率", calculation: rate("整季出场次数", "整季正式对局数") },
@@ -59,7 +59,7 @@ export function LeaderboardCalculationRules({ scoring }: { scoring: Leaderboard[
 
   return <details id="leaderboard-calculation-rules" className="leaderboard-calculation-rules">
     <summary>指标计算规则</summary>
-    <p>积分按当前榜单范围累计：整季榜包含决赛周，决赛周冠军榜只计决赛周；其余指标均按整季统计。好人、狼人按个人胜利阵营归类。</p>
+    <p>整季榜包含决赛周的计分对局，决赛周冠军榜的积分范围为决赛周。其余指标均按整季统计。好人、狼人按个人胜利阵营归类。</p>
     <p>分式上方为分子、下方为分母；分母为零时比例显示“—”。投票指标按轮次计数，PK、技能复投分别计入。</p>
     <div className="leaderboard-rules-scroll">
       <table className="leaderboard-rules-table" aria-label="积分榜指标的计算公式与计数范围">

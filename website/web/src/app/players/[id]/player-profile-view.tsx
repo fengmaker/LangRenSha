@@ -141,7 +141,7 @@ function LedgerTable({ ledger, singleSeason }: { ledger: PlayerLedgerEntry[]; si
     <td><ArchiveLink className="ledger-game-link" href={`/games/${encodeURIComponent(entry.game_id)}`}><time dateTime={entry.date}>{formatDate(entry.date)}</time><small>{entry.season ? `${entry.season} · ` : ""}{entry.game_number ? `第 ${entry.game_number} 局` : entry.game_id}</small></ArchiveLink></td>
     <td>{phaseLabel(entry.phase)}<small>{entry.board_name || "版型待核"}</small></td><td>{entry.role_label || entry.role || "身份待核"}<small>{factionLabel(entry.faction)}{entry.faction_inferred ? " · 随榜样" : ""}</small></td>
     <td>{entry.result === "win" ? <span className="ledger-win">胜</span> : entry.result === "loss" ? <span className="ledger-loss">负</span> : <span className="ledger-pending">待结算</span>}</td>
-    {singleSeason ? <td>{entry.cumulative_points.toFixed(1)}{entry.pending_count ? <small>另有 {entry.pending_count} 场待结算</small> : null}</td> : null}
+    {singleSeason ? <td>{entry.cumulative_points.toFixed(1)}{entry.scoring_eligible === false ? <small>本局不计分</small> : null}{entry.pending_count ? <small>另有 {entry.pending_count} 场待结算</small> : null}</td> : null}
   </tr>)}</tbody></table></div>;
 }
 

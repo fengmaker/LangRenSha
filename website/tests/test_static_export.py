@@ -42,6 +42,23 @@ def test_final_json_covers_all_published_games_and_response_scopes():
             "presentation", "timeline"}.issubset(detail)
     assert not {"schema_version", "bluffs", "bluff_review_available"}.intersection(detail)
 
+    s23_games = [game for game in data["games"] if game["season"] == "S23"]
+    excluded = [game for game in s23_games if game.get("scoring_eligible") is False]
+    assert len([game for game in excluded if game["date"] == "2026-10-13"]) == 3
+    s23_board = data["documents"]["leaderboards/S23/all.json"]
+    assert s23_board["game_count"] == len(s23_games) - len(excluded)
+    assert all(item["name"] != "蹄蹄" for item in s23_board["items"])
+    assert _leaderboard_summary(s23_board)["scoring_excluded_dates"] == ["2026-10-13"]
+    finals_board = _leaderboard_summary(data["documents"]["leaderboards/S23/finals_week.json"])
+    assert "2026-12-01" not in finals_board["scoring_excluded_dates"]
+    assert {"date": "2026-12-01", "game_number": 4, "board_name": "魔幻对决"} in finals_board["scoring_excluded_games"]
+    december_first = [game for game in s23_games if game["date"] == "2026-12-01"]
+    assert [game["game_number"] for game in december_first if game.get("scoring_eligible") is False] == [4]
+    archived_ids = {game["id"] for game in game_index["items"]}
+    for game in excluded:
+        assert game["id"] in archived_ids
+        assert data["documents"][f"games/{game['id']}.json"]["scoring_eligible"] is False
+
     profile = next(value for name, value in data["documents"].items()
                    if name.startswith("players/") and "--" in Path(name).name
                    and isinstance(value["stats"].get("bluff_count"), int)

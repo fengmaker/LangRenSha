@@ -12,7 +12,7 @@
   align-items: stretch;
   min-width: 0;
   color: var(--text);
-  background: linear-gradient(115deg, #1b3031, var(--ink-soft) 78%);
+  background: linear-gradient(115deg, light-dark(var(--panel), #1b3031), var(--ink-soft) 78%);
   border: 1px solid var(--line);
   font-variant-numeric: tabular-nums;
 }
@@ -31,7 +31,8 @@
   display: grid;
   justify-items: center;
   padding: 32px 8px 12px;
-  background: linear-gradient(transparent, rgb(7 16 17 / 90%) 70%, var(--ink));
+  background: linear-gradient(transparent, rgb(7 16 17 / 90%) 70%, #071011);
+  color: #f0f1e9;
   text-align: center;
 }
 .portraitCaption h1 { margin: 0; font-size: clamp(19px, 2.1vw, 28px); line-height: 1.25; overflow-wrap: anywhere; }
@@ -44,18 +45,18 @@
 .rateValue { grid-row: 1; z-index: 1; color: var(--text); font-size: clamp(21px, 2.5vw, 30px); line-height: 1.16; white-space: nowrap; }
 .rateValue small { margin-inline-start: 2px; font-size: .58em; }
 .winRates [data-rate="good_win_rate"] { color: var(--gold); }
-.winRates [data-rate="werewolf_win_rate"] { color: #9cc9ed; }
+.winRates [data-rate="werewolf_win_rate"] { color: light-dark(#345b85, #9cc9ed); }
 .winRates [data-rate] .rateValue { color: inherit; }
 .winRates [data-rate="total_win_rate"] { padding-top: 32px; }
 .winRates [data-rate="total_win_rate"] .rateValue { font-size: clamp(25px, 3.25vw, 40px); }
-.gauge { position: absolute; top: 0; left: 50%; width: min(100%, 148px); height: auto; transform: translateX(-50%); fill: none; stroke: #384b4a; stroke-width: 5px; }
+.gauge { position: absolute; top: 0; left: 50%; width: min(100%, 148px); height: auto; transform: translateX(-50%); fill: none; stroke: light-dark(var(--line-strong), #384b4a); stroke-width: 5px; }
 .gauge path + path { stroke: var(--mint); }
 .rateBars { grid-area: bars; align-content: center; gap: 18px clamp(12px, 3vw, 38px); padding: 8px clamp(12px, 2.5vw, 32px) 24px; }
-.rateBar { --bar-color: #94bed7; }
+.rateBar { --bar-color: light-dark(#4a6c92, #94bed7); }
 .rateBar:nth-child(n+4) { --bar-color: var(--mint); }
 .rateBar dt { color: var(--muted); text-wrap: balance; }
 .rateBar abbr { text-decoration: none; }
-.rateLine { grid-row: 3; width: 100%; height: 3px; margin-top: 4px; background: #344645; }
+.rateLine { grid-row: 3; width: 100%; height: 3px; margin-top: 4px; background: light-dark(var(--line), #344645); }
 .rateLine i { display: block; height: 100%; background: var(--bar-color); }
 .profileToolbar {
   position: sticky;
@@ -116,9 +117,13 @@
 .profile :global(.ledger-table th), .profile :global(.ledger-table td) { padding: 8px 12px; text-align: center; vertical-align: middle; font-size: 14px; line-height: 1.45; }
 .profile :global(.ledger-table th) { font-size: 13px; font-weight: 600; background: var(--panel); color: var(--muted); }
 .profile :global(.ledger-table td), .profile :global(.ledger-table a) { color: var(--text); }
-.profile :global(.ledger-win) { color: var(--mint) !important; }
-.profile :global(.ledger-loss) { color: var(--rose) !important; }
-.profile :global(.ledger-pending) { color: var(--gold) !important; }
+.profile :global(.ledger-win),
+.profile :global(.ledger-loss),
+.profile :global(.ledger-pending),
+.recentMatches li a > span { display: inline-flex; justify-content: center; min-width: 2.5rem; padding: 3px 7px; border-radius: 4px; font-size: 13px; font-weight: 700; white-space: nowrap; }
+.profile :global(.ledger-win), .recentMatches [data-result="win"] { background: var(--mint-tint); color: var(--mint-strong); }
+.profile :global(.ledger-loss), .recentMatches [data-result="loss"] { background: var(--rose-tint); color: var(--rose); }
+.profile :global(.ledger-pending), .recentMatches [data-result="unknown"] { background: var(--gold-tint); color: var(--gold); }
 .profile :global(.ledger-table td small) { font-size: 12px; line-height: 1.45; color: var(--muted); }
 .profile :global(.ledger-game-link) { display: inline-flex; flex-direction: column; align-items: center; gap: 2px; }
 .profile :global(.ledger-game-link small) { margin-top: 0; }
@@ -258,7 +263,7 @@
 .learningDistribution tbody th { font-weight: 500; }
 
 .profile [data-profile-tone="good"] { --section-accent: var(--mint); }
-.profile [data-profile-tone="divine"] { --section-accent: #afc5eb; }
+.profile [data-profile-tone="divine"] { --section-accent: light-dark(#405787, #afc5eb); }
 .profile [data-profile-tone="wolf"] { --section-accent: var(--rose); }
 .profile [data-profile-tone="lifecycle"] { --section-accent: var(--gold); }
 .profile section[data-profile-tone] { scroll-margin-top: calc(var(--profile-toolbar-height) + 8px); }
@@ -285,9 +290,6 @@
 .recentMatches li a:hover { background: var(--panel-strong); }
 .recentMatches li strong { display: block; font-size: 14px; font-weight: 650; overflow-wrap: anywhere; }
 .recentMatches li small { display: block; color: var(--muted); font-size: 12px; }
-.recentMatches li a > span { min-width: 2rem; padding: 2px 5px; border: 1px solid var(--line); background: var(--panel); color: var(--muted); font-size: 12px; font-weight: 700; text-align: center; }
-.recentMatches [data-result="win"] { color: var(--mint); }
-.recentMatches [data-result="loss"] { color: var(--rose); }
 .recentMore { display: flex; align-items: center; min-height: 41px; padding: 5px 12px; border-top: 1px solid var(--line); color: var(--profile-accent); font-size: 13px; font-weight: 650; }
 .recentMore:hover { text-decoration: underline; text-underline-offset: 3px; }
 .recentEmpty { margin: 0; padding: 12px; color: var(--muted); font-size: 13px; }

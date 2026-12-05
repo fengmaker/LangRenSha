@@ -138,8 +138,7 @@ assert(overviewOrder.every((index) => index >= 0));
 assert.deepEqual(overviewOrder, [...overviewOrder].sort((a, b) => a - b));
 const radarSeries = (html, kind) => html.match(new RegExp(`<g data-series="${kind}">(.*?)</g>`))[1];
 assert.equal([...markup.matchAll(/<line class="radarSpoke"/g)].length, 6);
-assert.equal([...radarSeries(markup, 'player').matchAll(/<circle /g)].length, 2);
-assert.doesNotMatch(radarSeries(markup, 'player'), /<polygon/);
+assert.doesNotMatch(radarSeries(markup, 'player'), /<circle|<polygon/);
 assert.doesNotMatch(radarSeries(markup, 'median'), /<circle|<polygon/);
 assert.match(markup, /<g data-metric="good_win_rate" data-value-state="available"/);
 assert.match(markup, /<g data-metric="werewolf_win_rate" data-value-state="missing"/);
@@ -192,35 +191,50 @@ for (const label of ['女巫施毒次数', '女巫毒狼率', '女巫毒杀狼�
 const comparisonPlayer = profile();
 const comparisonKeys = ['total_win_rate', 'good_win_rate', 'werewolf_win_rate', 'wolf_vote_rate',
   'sheriff_seer_vote_rate', 'seer_follow_rate'];
-const entry = (id, rank, value, sample_count = 5) => ({ id, name: id, rank, tied: false, value, appearances: 5, sample_count });
+const entry = (id, rank, value, sample_count = 20) => ({ id, name: id, rank, tied: false, value, appearances: 20, sample_count });
 for (const key of comparisonKeys) {
-  comparisonPlayer.stats[key] = metric({ numerator: 3, denominator: 5, rate: 0.6, game_ids: ['g1'] });
+  comparisonPlayer.stats[key] = metric({ numerator: 12, denominator: 20, rate: 0.6, game_ids: ['g1', 'g1', 'g2'] });
   comparisonPlayer.stats.ranking_boards[key] = [
-    entry('p3', 1, 1), entry('p1', 2, 0.6), entry('p2', 3, 0.4), entry('p4', 4, 0, 0),
+    entry('p3', 1, 1, 1), entry('p4', 2, 0.8), entry('p1', 3, 0.6), entry('p2', 4, 0.4),
   ];
 }
-// Equal percentages can have different ranks because the board breaks ties by effective games.
-comparisonPlayer.stats.ranking_boards.seer_follow_rate = [entry('p2', 1, 0.6, 10), entry('p1', 2, 0.6), entry('p3', 3, 0.4)];
+comparisonPlayer.stats.werewolf_win_rate = metric({ numerator: 1, denominator: 1, rate: 1, game_ids: ['g1'] });
+comparisonPlayer.stats.ranking_boards.werewolf_win_rate[0] = entry('p1', 1, 1, 1);
+comparisonPlayer.stats.rankings.werewolf_win_rate = { rank: 1, total: 4, tied: true };
 comparisonPlayer.stats.ranking_boards.sheriff_seer_vote_rate = [entry('p1', 1, 0.6), entry('p2', 2, 0.4)];
 comparisonPlayer.stats.ranking_boards.good_win_rate = [];
-comparisonPlayer.stats.ranking_boards.wolf_vote_rate = [entry('p2', 1, 0.60001), entry('p1', 2, 0.6)];
 const comparisonMarkup = render(comparisonPlayer);
-assert.match(radarSeries(comparisonMarkup, 'player'), /<polygon[^>]+points="(?:[^ "]+ ){5}[^ "]+"/);
+const playerSeries = radarSeries(comparisonMarkup, 'player');
+assert.doesNotMatch(playerSeries, /<polygon/);
+assert.match(playerSeries, /data-metric-point="werewolf_win_rate" data-low-sample="true"[^>]+cy="280(?:\.0+)?"/);
+assert.match(playerSeries, /<path[^>]+d="[^\"]*L383\.92,280\.00/);
+assert.match(playerSeries, /data-metric-point="total_win_rate"[^>]+cy="175(?:\.0+)?"/);
+assert.doesNotMatch(playerSeries, /data-metric-point="good_win_rate"/);
 assert.doesNotMatch(radarSeries(comparisonMarkup, 'median'), /<polygon/);
 assert.equal([...radarSeries(comparisonMarkup, 'median').matchAll(/<circle /g)].length, 5);
+assert.match(radarSeries(comparisonMarkup, 'median'), /data-metric-point="total_win_rate"[^>]+cy="175(?:\.0+)?"/);
 for (const key of comparisonKeys) {
-  const best = ['seer_follow_rate', 'sheriff_seer_vote_rate'].includes(key);
   const axis = comparisonMarkup.match(new RegExp(`<g data-metric="${key}"[^>]*>(.*?)</g>`))[1];
-  assert.match(axis, /60\.0%/);
-  assert.equal(axis.includes('>Best<'), best);
+  assert.match(axis, key === 'werewolf_win_rate' ? /100\.0%/ : /60\.0%/);
+  assert.doesNotMatch(axis, />Best</);
 }
-assert.match(comparisonMarkup, /<details[^>]*><summary>指标明细<\/summary>/);
+assert.doesNotMatch(comparisonMarkup, /class="radarTick"/);
+assert.match(comparisonMarkup, /<ul[^>]+aria-label="雷达图图例"><li><span[^>]+><\/span>选手<\/li><li><span[^>]+><\/span>同期中位数<\/li><\/ul>/);
+assert.match(comparisonMarkup, /<details[^>]*><summary>指标明细<\/summary>.*至少有 10 个.*空心点.*<\/details>/);
+const metricTable = comparisonMarkup.match(/<table class="metricTable">.*?<\/table>/)[0];
+assert.match(metricTable, /<th scope="col">指标<\/th><th scope="col">选手<\/th><th scope="col">同期中位数<\/th><th scope="col">外圈基准<\/th><th scope="col">样本<\/th>/);
+assert.match(metricTable, /<strong class="metricValue">60\.0%<\/strong><\/td><td[^>]*>60\.0%<\/td><td>80\.0%<\/td><td>.*?12\/20 次<\/button>/);
+assert.doesNotMatch(metricTable, / 次 · |\d+ 局/);
+assert.match(comparisonMarkup, /data-rank-point="werewolf_win_rate"[^>]*tabindex="0"[^>]*aria-label="狼人胜率 100\.0%，并列第 1 名 · 共 4 人"/);
 const radarValues = (html) => html.match(/<desc id="profile-radar-values">(.*?)<\/desc>/)[1];
 assert.match(radarValues(markup), /好人胜率：选手 0\.0%/);
 assert.match(radarValues(markup), /狼人胜率：选手 —/);
-assert.match(radarValues(comparisonMarkup), /综合胜率：选手 60\.0%，同期中位数 60\.0%/);
-assert.match(radarValues(comparisonMarkup), /警徽票投对预言家率：选手 60\.0%，同期中位数 50\.0%/);
-assert.match(radarValues(comparisonMarkup), /好人胜率：选手 60\.0%，同期中位数 —/);
+assert.match(radarValues(comparisonMarkup), /综合胜率：选手 60\.0%，20 场有效样本，同期中位数 60\.0%，外圈基准 80\.0%/);
+assert.match(radarValues(comparisonMarkup), /警徽票投对预言家率：选手 60\.0%，20 次有效样本，同期中位数 50\.0%/);
+assert.match(radarValues(comparisonMarkup), /好人胜率：选手 60\.0%，20 场有效样本，同期中位数 —/);
+const completePlayer = structuredClone(comparisonPlayer);
+completePlayer.stats.ranking_boards.good_win_rate = completePlayer.stats.ranking_boards.total_win_rate;
+assert.match(radarSeries(render(completePlayer), 'player'), /<polygon[^>]+points="(?:[^ "]+ ){5}[^ "]+"/);
 const heroMetrics = commonHeader(comparisonMarkup);
 assert.deepEqual([...heroMetrics.matchAll(/data-rate="([^"]+)"/g)].map(([, key]) => key), ['good_win_rate', 'total_win_rate', 'werewolf_win_rate']);
 assert.equal([...heroMetrics.matchAll(/class="rateLine"/g)].length, 6);
@@ -237,6 +251,8 @@ const trendMarkup = render(profile({ dailyRanks: { '2026-11-01': 4, '2026-11-07'
   { ...trendGame, game_id: 'e', date: '2026-11-10', game_number: 3, points: null, cumulative_points: 1.5 },
   { ...trendGame, game_id: 'c', date: '2026-11-07', game_number: 1, points: 1, cumulative_points: 1.5 },
   { ...trendGame, game_id: 'a', date: '2026-11-01', game_number: 1, points: -1, cumulative_points: -1 },
+  { ...trendGame, game_id: 'f', date: '2026-11-05', game_number: 1, result: 'win',
+    scoring_eligible: false, points: null, cumulative_points: 0.5 },
 ] }));
 const trendTable = trendMarkup.split('<caption>逐日积分走势数据</caption>')[1].split('</table>')[0];
 const dailyRows = [...trendTable.split('<tbody>')[1].matchAll(/<tr>(.*?)<\/tr>/g)].map((match) => match[1].replace(/<[^>]+>/g, ' '));

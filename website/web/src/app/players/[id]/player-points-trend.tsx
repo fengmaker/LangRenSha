@@ -44,6 +44,7 @@ function dateOrdinal(date: string): number | null {
 function dailyPoints(ledger: PlayerLedgerEntry[]) {
   const byDate = new Map<string, DailyPoint>();
   for (const [index, game] of chronologicalLedger(ledger).entries()) {
+    if (game.scoring_eligible === false) continue;
     const date = game.date || "";
     const key = date || `date-unverified-${index}`;
     let day = byDate.get(key);

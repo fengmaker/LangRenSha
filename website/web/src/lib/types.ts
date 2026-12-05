@@ -71,6 +71,7 @@ export type PlayerLedgerEntry = {
   faction: string | null;
   faction_inferred?: boolean;
   result: "win" | "loss" | "unknown";
+  scoring_eligible?: boolean;
   points: number | null;
   cumulative_points: number;
   pending_count: number;
@@ -245,6 +246,7 @@ export type GameTimeline = {
 };
 export type GameDetail = GameSummary & {
   release_id: string;
+  scoring_eligible?: boolean;
   commentators: string[];
   referee: string | null;
   seats: Seat[];
@@ -312,6 +314,8 @@ export type Leaderboard = {
   season_status: "completed" | "ongoing" | "unknown";
   phase: "all" | "finals_week";
   game_count: number;
+  scoring_excluded_dates?: string[];
+  scoring_excluded_games?: { date: string; game_number: number | null; board_name: string }[];
   pending_games: number;
   scoring: { werewolf_win: number; good_win: number; loss: number };
   items: LeaderboardItem[];

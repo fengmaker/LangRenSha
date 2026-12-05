@@ -282,7 +282,7 @@
         },
         {
           "slot": "witch_poison",
-          "action": "unknown",
+          "action": "unavailable",
           "actor": null,
           "targets": [],
           "result": null,
@@ -294,7 +294,7 @@
           "votes": [],
           "effects": [],
           "slot_label": "witch poison",
-          "description": "首夜，witch poison：记录未知"
+          "description": "首夜，witch poison：行动不可用"
         },
         {
           "slot": "seer_check",
@@ -587,10 +587,10 @@
         },
         {
           "slot": "witch_poison",
-          "action": "unknown",
+          "action": "pass",
           "actor": 4,
           "targets": [],
-          "result": null,
+          "result": "按用药顺序推定压毒，唯一一瓶毒药留到第三天夜晚使用。",
           "start_seat": null,
           "direction": null,
           "random_point": null,
@@ -599,7 +599,7 @@
           "votes": [],
           "effects": [],
           "slot_label": "witch poison",
-          "description": "第一天夜晚，witch poison：记录未知；行动者 4 号"
+          "description": "第一天夜晚，witch poison：选择不行动；行动者 4 号"
         },
         {
           "slot": "seer_check",
@@ -858,7 +858,7 @@
         },
         {
           "slot": "guard",
-          "action": "unknown",
+          "action": "unavailable",
           "actor": null,
           "targets": [],
           "result": null,
@@ -870,7 +870,7 @@
           "votes": [],
           "effects": [],
           "slot_label": "guard",
-          "description": "第二天夜晚，guard：记录未知"
+          "description": "第二天夜晚，guard：行动不可用"
         },
         {
           "slot": "wolf_attack",
@@ -892,10 +892,10 @@
         },
         {
           "slot": "witch_poison",
-          "action": "unknown",
+          "action": "pass",
           "actor": 4,
           "targets": [],
-          "result": null,
+          "result": "按用药顺序推定压毒，唯一一瓶毒药留到第三天夜晚使用。",
           "start_seat": null,
           "direction": null,
           "random_point": null,
@@ -904,7 +904,7 @@
           "votes": [],
           "effects": [],
           "slot_label": "witch poison",
-          "description": "第二天夜晚，witch poison：记录未知；行动者 4 号"
+          "description": "第二天夜晚，witch poison：选择不行动；行动者 4 号"
         },
         {
           "slot": "seer_check",
@@ -1163,7 +1163,7 @@
         },
         {
           "slot": "guard",
-          "action": "unknown",
+          "action": "unavailable",
           "actor": null,
           "targets": [],
           "result": null,
@@ -1175,7 +1175,7 @@
           "votes": [],
           "effects": [],
           "slot_label": "guard",
-          "description": "第三天夜晚，guard：记录未知"
+          "description": "第三天夜晚，guard：行动不可用"
         },
         {
           "slot": "wolf_attack",
@@ -1200,7 +1200,7 @@
           "targets": [
             11
           ],
-          "result": "immune",
+          "result": "failed",
           "start_seat": null,
           "direction": null,
           "random_point": null,
@@ -1544,7 +1544,8 @@
   "data_notes": [
     "没有可发布的投票记录；投票数未按零票推断。",
     "部分行动仍为未知，保留来源状态。",
-    "夜间槽位排列用于归档，不表示已确认各技能的精确发动顺序。"
+    "夜间槽位排列用于归档，不表示已确认各技能的精确发动顺序。",
+    "第三天夜晚，4号女巫对11号九尾狐用毒，九尾狐免毒；仅6号中刀出局。"
   ],
   "rules_state": {
     "living": [
@@ -1971,7 +1972,7 @@
           11,
           12
         ],
-        "review_required": true
+        "review_required": false
       },
       {
         "round": 2,
@@ -2174,7 +2175,7 @@
           11,
           12
         ],
-        "review_required": true
+        "review_required": false
       },
       {
         "round": 3,

@@ -59,6 +59,32 @@ def test_points_use_half_units_and_mixed_blood_uses_personal_faction():
     assert mixed["wins"] == 1 and mixed["points"] == 1.5
 
 
+def test_non_scoring_games_keep_results_and_do_not_affect_points_or_points_ranks():
+    games = [
+        game("scoring-loss", winner="werewolf", seats=[seat(1, "a", "平民", "good")]),
+        {**game("excluded-win", date="2026-06-02", seats=[seat(1, "a", "平民", "good"),
+                                                       seat(2, "b", "平民", "good")]),
+         "scoring_eligible": False},
+        {**game("excluded-unknown", date="2026-06-02", number=2, winner=None,
+                seats=[seat(1, "a", "平民", "good")]), "scoring_eligible": False},
+    ]
+    stats = compute_player_stats("a", games)
+
+    assert (stats["appearances"], stats["wins"], stats["losses"], stats["pending_games"]) == (3, 1, 1, 1)
+    assert stats["points"] == -1 and stats["points_complete"]
+    assert stats["daily_points_ranks"] == {"2026-06-01": 1}
+    assert stats["ranking_boards"]["points"][0]["sample_count"] == 1
+    assert [(row["result"], row["points"], row["cumulative_points"], row["pending_count"])
+            for row in stats["ledger"]] == [
+        ("loss", -1, -1, 0), ("win", None, -1, 0), ("unknown", None, -1, 0),
+    ]
+    board = build_leaderboard(games)
+    assert [(row["id"], row["rank"], row["scoring_appearances"]) for row in board] == [
+        ("a", 1, 1),
+    ]
+    assert board[0]["scoring_pending_games"] == 0 and board[0]["season_pending_games"] == 1
+
+
 def test_single_season_daily_points_ranks_follow_points_tiebreaks_and_pending_policy():
     day_one = "2026-06-01"
     day_two = "2026-06-02"
